@@ -1,7 +1,8 @@
 # Hệ gợi ý phim lai ghép — đồ án IT4613
 
-Nghiên cứu so sánh các kỹ thuật gợi ý trên MovieLens + TMDB, từ baseline
-đến mô hình lai ghép, đo trên cùng một giao thức đánh giá.
+Sản phẩm gợi ý phim chọn mô hình theo tình huống của từng người dùng, dựa trên
+nghiên cứu so sánh chín kỹ thuật gợi ý trên MovieLens + TMDB, đo trên cùng một
+giao thức. Phần sản phẩm ở [mục B9](#sản-phẩm-b9-chọn-mô-hình-theo-tình-huống).
 
 ## Chạy thử
 
@@ -12,9 +13,10 @@ python -m venv .venv
 pip install -r requirements-lock.txt   # đúng phiên bản đã ghim, ba máy như nhau
 pip install -e . --no-deps             # cài gói recsys, script import được từ mọi nơi
 
-pytest -q                       # 287 test, không gọi mạng
+pytest -q                       # 318 test, không gọi mạng
 python scripts/run_eval.py      # tự tải MovieLens ở lần chạy đầu
-python -m recsys.web            # web demo, xem mục "Web demo"
+python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 8000
+python -m recsys.web            # web demo đối chiếu mô hình, xem mục "Web demo"
 ```
 
 Cài bằng `requirements-lock.txt`, **không** bằng `requirements.txt`. File thứ hai
@@ -399,6 +401,51 @@ truyền. Số đầy đủ kèm CI và kết luận: [docs/so-lieu-b8.md](docs/
 - **Câu giải thích là hậu kiểm**, kế thừa từ BPR.
 - Fit mất khoảng 380 giây, gấp 12 lần BPR. `run_eval.py` chạy lâu hơn trước khoảng 6 phút.
 
+## Sản phẩm (B9): chọn mô hình theo tình huống
+
+```bash
+python -m recsys.serve            # huấn luyện ~20 giây lần đầu, mở http://127.0.0.1:8000
+python -m recsys.serve --rebuild  # bỏ cache, huấn luyện lại
+python scripts/exp_policy.py      # chọn N_IT trên validation, đo fold-in, ~10 phút
+```
+
+Cài trong [recsys/serve/](recsys/serve/). Số đầy đủ kèm CI và kết luận:
+[docs/so-lieu-serve.md](docs/so-lieu-serve.md).
+
+**Mỗi user được xếp vào một tình huống theo số phim đã chấm.** `Policy` chọn mô hình cho tình
+huống đó. Ba mô hình lấy từ một lần fit B7, nên Policy không huấn luyện thêm gì.
+
+| tình huống | số phim đã chấm | mô hình | căn cứ (nDCG@10, lấy mẫu, test) |
+|---|---|---|---|
+| `moi` | 0 | Popularity | hơn BPR +0.317 |
+| `it` | 1 đến 10 | BPR thuần, không có nhánh phim mới | B7 kém BPR −0.010 ở 1 tương tác |
+| `du` | hơn 10 | B7 | hơn BPR +0.033 |
+
+- **Ngưỡng `N_IT = 10` chọn trên validation**, theo trung bình nDCG@10 của 5 kịch bản cắt lịch
+  sử. N_IT = 10, 20, 50 chênh nhau dưới 0.0003.
+- **Trên bảng chính, B9 trùng B7 từng con số**, vì cả 610 user test có hơn 10 tương tác. Ở 1 tương
+  tác B9 hơn B7 +0.010, có ý nghĩa. Ở 3-10 tương tác phần hơn là nhiễu.
+- **Fold-in phục vụ user chưa có lúc huấn luyện** mà không huấn luyện lại. BPR giữ vector phim, chỉ
+  học vector user bằng đúng bước SGD của `BPR._epoch`. Hồ sơ nội dung tính đúng công thức của B5.
+  Trên chính mô hình đã học user đó, fold-in lịch sử đầy đủ được 0.5250, vector đã huấn luyện 0.5215,
+  chênh lệch là nhiễu. Một lần fold-in mất 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ.
+- **Khác web demo:** sản phẩm huấn luyện trên toàn bộ dữ liệu, không giấu phim test. Đánh giá mới
+  ghi vào `data/serve/danh_gia_moi.jsonl` và được gộp vào dữ liệu huấn luyện ở lần khởi động sau.
+- **Phim tương tự** lấy láng giềng ItemKNN. Phim chưa ai xem lùi về cosine nội dung của B5.
+
+API JSON, body `{"ratings": [{"item_id": 318, "rating": 5}]}`:
+
+| đường dẫn | làm gì |
+|---|---|
+| `GET /api/users/<id>/recommendations?k=10` | gợi ý kèm tình huống, lý do, nhánh và câu giải thích |
+| `POST /api/users` | tạo user mới, có thể kèm đánh giá ban đầu |
+| `POST /api/users/<id>/ratings` | chấm thêm phim, trả gợi ý mới |
+| `GET /api/users/<id>/history` | đánh giá của user |
+| `POST /api/recommend` | gợi ý cho khách, không ghi lại gì |
+| `GET /api/movies/<id>/similar` | phim tương tự |
+| `GET /api/movies/search?q=` | tìm phim theo tên |
+| `GET /api/health` | lần huấn luyện, số đánh giá, ngưỡng |
+
 ## Web demo
 
 ```bash
@@ -475,6 +522,9 @@ recsys/
   models/lightgcn.py   B8 — LightGCN, lan truyền trên đồ thị user-phim, numpy thuần
   web/service.py       web demo: nạp hoặc huấn luyện mô hình có cache, gợi ý, người dùng mới
   web/app.py           web demo: các trang Flask; chạy bằng python -m recsys.web
+  serve/policy.py      B9 — chọn Popularity, BPR hay B7 theo số tương tác; fold-in user mới
+  serve/engine.py      sản phẩm: huấn luyện trên toàn bộ dữ liệu, log đánh giá mới, phim tương tự
+  serve/api.py         sản phẩm: API JSON và trang web; chạy bằng python -m recsys.serve
 scripts/run_eval.py    CLI chạy so sánh
 scripts/fetch_tmdb.py  tải metadata TMDB về cache
 scripts/exp_knn.py     ba thí nghiệm của bậc B1/B2, chọn k trên validation
@@ -485,8 +535,9 @@ scripts/exp_content.py thí nghiệm B5: như B4, thêm phim mới, nối tên n
 scripts/exp_rules.py   thí nghiệm B6: cắt phiên, min_support, cách chấm điểm, user mới
 scripts/exp_hybrid.py  thí nghiệm B7: chọn α, phim mới, user mới kể cả 0 tương tác
 scripts/exp_lightgcn.py  thí nghiệm B8: chọn K, đóng góp của đồ thị, phổ biến, user mới
+scripts/exp_policy.py  thí nghiệm B9: chọn N_IT, so với B7 và BPR, fold-in so với huấn luyện lại
 scripts/so_lieu_slide.py  mọi số cho slide, kèm CI 95% (in Markdown)
-tests/                 chốt độ đo, phép chia, runner, CI, metadata, KNN, MF, BPR, B5-B8, web (287 test)
+tests/                 chốt độ đo, phép chia, runner, CI, metadata, KNN, MF, BPR, B5-B9, web, sản phẩm (318 test)
 docs/checklist.md      việc cần sửa, chia đợt, có người phụ trách
 docs/so-lieu-slide.md  số liệu và câu cần sửa cho từng slide
 docs/so-lieu-dot-2.md  số liệu và kết luận của 2.4, 2.5, 2.8
@@ -496,6 +547,7 @@ docs/so-lieu-b5.md     số liệu và kết luận của B5
 docs/so-lieu-b6.md     số liệu và kết luận của B6
 docs/so-lieu-b7.md     số liệu và kết luận của B7
 docs/so-lieu-b8.md     số liệu và kết luận của B8
+docs/so-lieu-serve.md  số liệu và kết luận của B9 (sản phẩm)
 ```
 
 ## Mã nguồn và dữ liệu tái sử dụng

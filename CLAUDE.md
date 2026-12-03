@@ -35,8 +35,13 @@ Làm trên nhánh riêng, PR vào `main`. `graphify-out/` là output của công
 .venv/Scripts/python scripts/exp_rules.py     # B6: luật kết hợp theo phiên, ~70 phút
 .venv/Scripts/python scripts/exp_hybrid.py    # B7: cần cache TMDB, ~45 phút
 .venv/Scripts/python scripts/exp_lightgcn.py  # B8: LightGCN, numpy thuần, ~1,5-2 giờ
+.venv/Scripts/python scripts/exp_policy.py    # B9: chọn n_it trên validation, fold-in, ~10 phút
 .venv/Scripts/python -m recsys.web            # web demo Flask, lần đầu ~16 phút, sau đó 8 giây
+.venv/Scripts/python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 8000
 ```
+
+`recsys/web/` là demo đối chiếu mô hình trên tập test. `recsys/serve/` là sản phẩm: huấn
+luyện trên toàn bộ dữ liệu, chọn mô hình theo số tương tác của user, fold-in user mới.
 
 Cài mới: `pip install -r requirements-lock.txt` rồi `pip install -e . --no-deps`.
 
