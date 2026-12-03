@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gợi ý phim</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#10131c,#e6e9f2);--mute:light-dark(#596075,#98a0b5);--line:light-dark(#dde2ee,#262d45);--zone:light-dark(#f1f4ff,#141b36);--co:light-dark(#1240e0,#7c97ff);--hot:light-dark(#d93a16,#ff6e4a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--co);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+header h1{margin:0;font-size:22px}
+header span{font-size:13px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px);max-width:1300px;margin:0 auto}
+aside section,.panel{border:1px solid var(--line);padding:12px 14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+input{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{font:inherit;padding:6px 12px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;min-height:36px}
+button.ghost{background:transparent;color:var(--co)}
+.row{display:flex;gap:6px;margin-top:6px}
+.case{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;margin-bottom:14px}
+.case b{font-size:18px}
+.case small{color:var(--mute);display:block;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--zone)}
+.card .t{font-weight:600;cursor:pointer;color:var(--co)}
+.meta{font-size:12.5px;color:var(--mute)}
+.tag{font-size:12px;padding:1px 6px;background:var(--zone);color:var(--co);align-self:flex-start}
+.tag.moi{color:var(--hot)}
+.why{font-size:13px}
+.stars{display:flex;gap:2px;margin-top:auto}
+.stars button{padding:2px 6px;min-height:30px;background:transparent;color:var(--mute);border-color:var(--line)}
+.stars button:hover{color:var(--hot);border-color:var(--hot)}
+ul.list{list-style:none;padding:0;margin:0;font-size:13.5px}
+ul.list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.msg{color:var(--hot);font-size:13.5px;min-height:1em}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Gợi ý phim</h1><span id="status">đang tải</span></header>
+<main>
+  <aside>
+    <section>
+      <h2>Bạn là ai</h2>
+      <label for="uid" class="meta">Mã người dùng (MovieLens 1-610, hoặc mã vừa tạo)</label>
+      <div class="row"><input id="uid" inputmode="numeric" value="1"><button id="open">Mở</button></div>
+      <div class="row"><button id="new" class="ghost">Tạo người dùng mới</button></div>
+      <p class="msg" id="msg"></p>
+    </section>
+    <section>
+      <h2>Tìm phim đã xem để chấm</h2>
+      <input id="q" placeholder="ví dụ: matrix">
+      <ul class="list" id="found"></ul>
+    </section>
+    <section>
+      <h2>Lịch sử gần nhất</h2>
+      <ul class="list" id="hist"></ul>
+    </section>
+  </aside>
+  <div>
+    <div class="case" id="case"><b>Chọn người dùng</b></div>
+    <div class="grid" id="recs"></div>
+    <div class="panel" id="simPanel" hidden style="margin-top:18px">
+      <h2 id="simTitle"></h2>
+      <ul class="list" id="sim"></ul>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const POSTER = {{ poster_url|tojson }};
+  const $ = id => document.getElementById(id);
+  let user = null;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const api = async (path, opt) => {
+    const r = await fetch(path, opt);
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.loi || r.statusText);
+    return j;
+  };
+  const post = (path, ratings) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                              body: JSON.stringify({ratings})});
+  const stars = id => '<div class="stars">' + [1,2,3,4,5].map(s =>
+      `<button data-rate="${id}:${s}" title="Đã xem, ${s} sao">${s}★</button>`).join('') + '</div>';
+
+  function showRecs(d) {
+    user = d.user_id;
+    $('uid').value = user;
+    try { localStorage.setItem('uid', user); } catch (e) {}
+    $('case').innerHTML = `<b>${esc(d.nhan)}</b> · ${d.n_lich_su} đánh giá` +
+      (d.fold_in ? ' · fold-in' : ' · vector đã huấn luyện') + ` · ${d.ms} ms<small>${esc(d.ly_do)}</small>`;
+    $('recs').innerHTML = d.goi_y.map(m => `<div class="card">
+        ${POSTER && m.poster ? `<img src="${esc(POSTER + m.poster)}" alt="" loading="lazy">` : ''}
+        <span class="t" data-sim="${m.item_id}">${m.rank}. ${esc(m.title)}</span>
+        <span class="meta">${esc(m.year)} · ${esc(m.genres.join(', '))} · ${m.views} lượt xem</span>
+        <span class="tag ${m.phim_moi ? 'moi' : ''}">${esc(m.nhan_nhanh)}</span>
+        <span class="why">${esc(m.giai_thich)}</span>
+        ${stars(m.item_id)}</div>`).join('') || '<p>Không có gợi ý.</p>';
+    loadHistory();
+  }
+
+  async function loadHistory() {
+    const h = await api(`/api/users/${user}/history`);
+    $('hist').innerHTML = h.items.slice(0, 12).map(m =>
+      `<li><span>${esc(m.title)}</span><span>${m.rating}★</span></li>`).join('') || '<li>Chưa có</li>';
+  }
+
+  async function open(uid) {
+    $('msg').textContent = '';
+    try { showRecs(await api(`/api/users/${uid}/recommendations`)); }
+    catch (e) { $('msg').textContent = e.message; }
+  }
+
+  async function rate(item, r) {
+    if (user === null) return;
+    try { showRecs(await post(`/api/users/${user}/ratings`, [{item_id: item, rating: r}])); }
+    catch (e) { $('msg').textContent = e.message; }
+  }
+
+  async function similar(item) {
+    const d = await api(`/api/movies/${item}/similar`);
+    $('simPanel').hidden = false;
+    $('simTitle').textContent = d.theo === 'noi_dung' ? 'Phim giống về nội dung (phim chưa ai xem)'
+                               : 'Người xem phim này cũng xem';
+    $('sim').innerHTML = d.items.map(x =>
+      `<li><span class="t" data-sim="${x.item_id}">${esc(x.title)} (${esc(x.year)})</span><span>${x.do_giong.toFixed(2)}</span></li>`).join('')
+      || '<li>Không có</li>';
+    $('simPanel').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }
+
+  let timer;
+  $('q').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = $('q').value.trim();
+      if (!q) { $('found').innerHTML = ''; return; }
+      const d = await api(`/api/movies/search?q=${encodeURIComponent(q)}&k=8`);
+      $('found').innerHTML = d.items.map(m =>
+        `<li><span>${esc(m.title)} (${esc(m.year)})</span>${stars(m.item_id)}</li>`).join('') || '<li>Không thấy</li>';
+    }, 250);
+  });
+
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-rate]');
+    if (r) { const [i, s] = r.dataset.rate.split(':'); rate(Number(i), Number(s)); return; }
+    const s = e.target.closest('[data-sim]');
+    if (s) similar(Number(s.dataset.sim));
+  });
+  $('open').addEventListener('click', () => open($('uid').value.trim()));
+  $('uid').addEventListener('keydown', e => { if (e.key === 'Enter') open($('uid').value.trim()); });
+  $('new').addEventListener('click', async () => showRecs(await post('/api/users', [])));
+
+  api('/api/health').then(s => {
+    $('status').textContent = `${s.n_ratings.toLocaleString('vi')} đánh giá · ${s.n_users_trained} người dùng · ` +
+      `huấn luyện ${s.trained_at} · ngưỡng ít lịch sử ${s.n_it}`;
+  });
+  let start = '1';
+  try { start = localStorage.getItem('uid') || '1'; } catch (e) {}
+  open(start);
+}
+</script>
+</body>
+</html>

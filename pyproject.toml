@@ -35,6 +35,7 @@ include = ["recsys*"]
 
 [tool.setuptools.package-data]
 "recsys.web" = ["templates/*.html", "static/*"]
+"recsys.serve" = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
