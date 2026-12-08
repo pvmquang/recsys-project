@@ -1,76 +1,96 @@
 {% extends "base.html" %}
 {% from "_macros.html" import card, cover with context %}
+{% set nav = 'guest' %}
 {% block title %}Người dùng mới{% endblock %}
 {% block content %}
-<div class="page-head">
-  <h1>Người dùng mới</h1>
-  <p class="muted">Chọn vài phim bạn đã xem rồi bấm Gợi ý. Những phim này là toàn bộ lịch sử của bạn.</p>
-</div>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker mask"><span style="--i:0">Thử với lịch sử của bạn</span></p>
+      <h1 class="display headline">
+        <span class="mask"><span style="--i:1">Người</span></span>
+        <span class="mask"><span style="--i:2">dùng mới</span></span>
+      </h1>
+    </div>
+    <div class="hero-side fade-in" style="--i:3">
+      <p class="lede">Chọn vài phim bạn đã xem rồi bấm Gợi ý. Những phim này là toàn bộ lịch sử của bạn.</p>
+    </div>
+  </div>
+</section>
 
-<div class="layout">
-  <aside>
-    <h2>1. Tìm phim</h2>
-    <form class="pick" action="{{ url_for('guest') }}" method="get">
-      {% for a in pick_args %}<input type="hidden" name="p" value="{{ a }}">{% endfor %}
-      {% if heavy %}<input type="hidden" name="nang" value="1">{% endif %}
-      <input type="search" name="q" value="{{ q }}" placeholder="Tên phim tiếng Anh, ví dụ: matrix" autofocus>
-      <button type="submit">Tìm</button>
-    </form>
-    {% if q and not found %}<p class="muted">Không thấy phim nào có “{{ q }}”.</p>{% endif %}
-    <ul class="found">
-      {% for m in found %}
-        <li>
-          <span class="t">{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}
-            <span class="muted">· {{ m.views }} lượt</span></span>
-          {% if m.item_id in picks | map(attribute="item_id") | list %}
-            <span class="muted">đã chọn</span>
-          {% else %}
-            <a class="btn small" href="{{ url_for('guest', p=pick_args + [m.item_id ~ ':5'], q=q, nang=('1' if heavy else none)) }}">Thêm</a>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-
-    <h2>2. Phim đã chọn ({{ picks | length }})</h2>
-    {% if picks %}
-    <form action="{{ url_for('guest') }}" method="get">
-      <ul class="found">
-        {% for m in picks %}
+<div class="wrap layout">
+  <aside class="aside">
+    <div class="block">
+      <p class="kicker">01 · Tìm phim</p>
+      <form action="{{ url_for('guest') }}" method="get">
+        {% for a in pick_args %}<input type="hidden" name="p" value="{{ a }}">{% endfor %}
+        {% if heavy %}<input type="hidden" name="nang" value="1">{% endif %}
+        <div class="row">
+          <input class="field" type="search" name="q" value="{{ q }}" placeholder="Tên tiếng Anh, ví dụ: matrix"
+                 aria-label="Tên phim" autofocus>
+          <button class="btn" type="submit">Tìm</button>
+        </div>
+      </form>
+      {% if q and not found %}<p class="more">Không thấy phim nào có “{{ q }}”.</p>{% endif %}
+      {% if found %}
+      <ul class="rows" style="margin-top:16px">
+        {% for m in found %}
           <li>
-            <span class="t">{{ m.title }}{% if m.year %} <small>({{ m.year }})</small>{% endif %}</span>
-            <select name="p" aria-label="Điểm cho {{ m.title }}">
-              {% for r in [5, 4, 3, 2, 1] %}
-                <option value="{{ m.item_id }}:{{ r }}" {{ 'selected' if m.rating == r }}>{{ r }}★</option>
-              {% endfor %}
-            </select>
-            {% set others = pick_args | reject("equalto", pick_args[loop.index0]) | list %}
-            <a class="btn small ghost" href="{{ url_for('guest', p=others, q=q or none, nang=('1' if heavy else none)) }}">Bỏ</a>
+            <span class="t">{{ m.title }}{% if m.year %} <span class="it">({{ m.year }})</span>{% endif %}</span>
+            <span class="d">{{ m.views }} lượt</span>
+            {% if m.item_id in picks | map(attribute="item_id") | list %}
+              <span class="badge on">đã chọn</span>
+            {% else %}
+              <a class="btn sm ghost" href="{{ url_for('guest', p=pick_args + [m.item_id ~ ':5'], q=q, nang=('1' if heavy else none)) }}">Thêm</a>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>
-      {% if keys_nang %}
-      <label class="check">
-        <input type="checkbox" name="nang" value="1" {{ 'checked' if heavy }}>
-        Thêm {% for k in keys_nang %}{{ svc.models[k].name.split("-")[0] }} {{ svc.specs[k].label }}{{ ", " if not loop.last }}{% endfor %}
-        (huấn luyện lại, khoảng 1 phút)
-      </label>
       {% endif %}
-      <button type="submit" name="go" value="1">Gợi ý</button>
-    </form>
-    {% else %}
-      <p class="muted">Chưa chọn phim nào. Không có lịch sử thì chỉ còn gợi ý Phổ biến.</p>
-    {% endif %}
-    <p class="muted small">
-      B3, B4, B8 không có ở đây: chúng cần một vector riêng cho bạn, mà muốn có vector đó
-      phải huấn luyện lại cả mô hình.
-    </p>
+    </div>
+
+    <div class="block">
+      <p class="kicker"><span>02 · Phim đã chọn</span><span class="mute">{{ picks | length }}</span></p>
+      {% if picks %}
+      <form action="{{ url_for('guest') }}" method="get">
+        <ul class="rows">
+          {% for m in picks %}
+            <li>
+              <span class="t">{{ m.title }}{% if m.year %} <span class="it">({{ m.year }})</span>{% endif %}</span>
+              <select class="field" name="p" aria-label="Điểm cho {{ m.title }}">
+                {% for r in [5, 4, 3, 2, 1] %}
+                  <option value="{{ m.item_id }}:{{ r }}" {{ 'selected' if m.rating == r }}>{{ r }}★</option>
+                {% endfor %}
+              </select>
+              {% set others = pick_args | reject("equalto", pick_args[loop.index0]) | list %}
+              <a class="btn sm ghost" href="{{ url_for('guest', p=others, q=q or none, nang=('1' if heavy else none)) }}">Bỏ</a>
+            </li>
+          {% endfor %}
+        </ul>
+        {% if keys_nang %}
+        <label class="check">
+          <input type="checkbox" name="nang" value="1" {{ 'checked' if heavy }}>
+          <span>Thêm {% for k in keys_nang %}{{ svc.models[k].name.split("-")[0] }} {{ svc.specs[k].label }}{{ ", " if not loop.last }}{% endfor %}
+          (huấn luyện lại, khoảng 1 phút)</span>
+        </label>
+        {% endif %}
+        <button class="btn block" type="submit" name="go" value="1" style="margin-top:18px">Gợi ý&nbsp;→</button>
+      </form>
+      {% else %}
+        <p class="empty">Chưa chọn phim nào. Không có lịch sử thì chỉ còn gợi ý Phổ biến.</p>
+      {% endif %}
+      <p class="more">B3, B4, B8 không có ở đây: chúng cần một vector riêng cho bạn, mà muốn có
+        vector đó phải huấn luyện lại cả mô hình.</p>
+    </div>
   </aside>
 
   <section>
     {% if results %}
       {% for col in results %}
-        <h2>{{ col.name }} · {{ col.spec.label }}
-          <small class="muted">{{ "%.1f" | format(col.seconds) }} giây</small></h2>
+        <div class="sec-head" {% if not loop.first %}style="margin-top:64px"{% endif %}>
+          <h2 class="h2">{{ col.name }} · {{ col.spec.label }}</h2>
+          <span class="kicker mute">{{ "%.1f" | format(col.seconds) }} giây</span>
+        </div>
         {% if col.recs %}
           <div class="grid">{% for m in col.recs %}{{ card(m) }}{% endfor %}</div>
         {% else %}
@@ -79,7 +99,8 @@
       {% endfor %}
     {% else %}
       <div class="empty big">
-        Kết quả sẽ hiện ở đây. Mỗi lần bấm Gợi ý, các mô hình
+        <p class="h2">Kết quả sẽ hiện ở đây</p>
+        Mỗi lần bấm Gợi ý, các mô hình
         {% for k in keys_nhanh %}{{ svc.models[k].name.split("-")[0] }}{{ ", " if not loop.last }}{% endfor %}
         được huấn luyện lại hoặc nạp lịch sử của bạn, mất vài giây.
       </div>

@@ -2,51 +2,59 @@
 {% from "_macros.html" import rank_text %}
 {% block title %}So sánh · người dùng {{ uid }}{% endblock %}
 {% block content %}
-<div class="page-head">
-  <h1>So sánh mô hình · người dùng #{{ uid }}</h1>
-  <p class="muted">
-    Phim xem tiếp theo: <b>{{ target.title }}</b>{% if target.year %} ({{ target.year }}){% endif %}.
-    Ô tô màu là chỗ mô hình gợi ý trúng phim đó.
-    <a href="{{ url_for('user', uid=uid) }}">Quay lại trang người dùng</a>
-  </p>
-</div>
-<div class="scroll">
-<table class="cmp">
-  <thead>
-    <tr>
-      <th>#</th>
-      {% for c in cols %}
-        <th><a href="{{ url_for('user', uid=uid, model=c.key) }}">{{ c.name.split("-")[0] }}</a><br>
-          <small>{{ c.spec.label if c.spec else c.name }}</small></th>
-      {% endfor %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for i in range(10) %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker mask"><span style="--i:0">So sánh mọi mô hình · người dùng #{{ uid }}</span></p>
+      <h1 class="display headline"><span class="mask"><span style="--i:1">Top 10</span></span></h1>
+    </div>
+    <div class="hero-side fade-in" style="--i:3">
+      <p class="lede">Phim xem tiếp theo: <b>{{ target.title }}</b>{% if target.year %} ({{ target.year }}){% endif %}.
+        Ô tô vàng là chỗ mô hình gợi ý trúng phim đó.</p>
+      <p><a class="link-u" href="{{ url_for('user', uid=uid) }}">←&nbsp;Quay lại trang người dùng</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:44px;padding-bottom:72px">
+  <div class="table-wrap">
+  <table class="t cmp">
+    <thead>
       <tr>
-        <td class="muted">{{ i + 1 }}</td>
+        <th>#</th>
         {% for c in cols %}
-          {% set m = c.recs[i] if i < c.recs | length else none %}
-          <td class="{{ 'hit' if m and m.hit }}" {% if m and m.explain %}title="{{ m.explain }}"{% endif %}>
-            {% if m %}{{ m.title }}{% if m.new %} <span class="badge b-new">mới</span>{% endif %}
-            {% else %}<span class="muted">·</span>{% endif %}
-          </td>
+          <th><a href="{{ url_for('user', uid=uid, model=c.key) }}">{{ c.name.split("-")[0] }}</a>
+            <span class="sub">{{ c.spec.label if c.spec else c.name }}</span></th>
         {% endfor %}
       </tr>
-    {% endfor %}
-  </tbody>
-  <tfoot>
-    <tr>
-      <th>Hạng /100</th>
-      {% for c in cols %}<td>{{ rank_text(c.rank.mau) }}</td>{% endfor %}
-    </tr>
-    <tr>
-      <th>Hạng toàn danh mục</th>
-      {% for c in cols %}<td>{{ rank_text(c.rank.toan) }}</td>{% endfor %}
-    </tr>
-  </tfoot>
-</table>
-</div>
-<p class="muted">Rê chuột lên một ô để xem câu giải thích. Hạng xếp đúng như khung đánh giá:
-  xáo theo mã người dùng rồi sắp xếp ổn định, nên các phim bằng điểm phá hòa giống nhau.</p>
+    </thead>
+    <tbody>
+      {% for i in range(10) %}
+        <tr>
+          <td class="idx">{{ "%02d" | format(i + 1) }}</td>
+          {% for c in cols %}
+            {% set m = c.recs[i] if i < c.recs | length else none %}
+            <td class="{{ 'hit' if m and m.hit }}" {% if m and m.explain %}title="{{ m.explain }}"{% endif %}>
+              {% if m %}{{ m.title }}{% if m.new %} <span class="badge new">mới</span>{% endif %}
+              {% else %}<span class="mute">·</span>{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th>Hạng /100</th>
+        {% for c in cols %}<td>{{ rank_text(c.rank.mau) }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <th>Hạng toàn danh mục</th>
+        {% for c in cols %}<td>{{ rank_text(c.rank.toan) }}</td>{% endfor %}
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  <p class="more" style="margin-top:18px">Rê chuột lên một ô để xem câu giải thích. Hạng xếp đúng như khung đánh giá:
+    xáo theo mã người dùng rồi sắp xếp ổn định, nên các phim bằng điểm phá hòa giống nhau.</p>
+</section>
 {% endblock %}
