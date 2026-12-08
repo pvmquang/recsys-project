@@ -97,7 +97,7 @@ class TestExplain:
         m = hoc_xong(titles=titles)
         i = m.recommend(1, k=1)[0]
         txt = m.explain(1, i)
-        assert txt.startswith("Giong cac phim ban da xem: Phim ")
+        assert txt.startswith("Giống các phim bạn đã xem: Phim ")
         seen = set(TRAIN.loc[TRAIN["user_id"] == 1, "item_id"])
         for ten in txt.split(": ", 1)[1].split(", "):
             assert int(ten.split()[1]) in seen

@@ -37,7 +37,7 @@ class Popularity(Recommender):
 
     def explain(self, user_id: int, item_id: int) -> str:
         n = self.pop_.get(int(item_id), 0)
-        return f"Phim pho bien -- {n} nguoi da danh gia"
+        return f"Phim phổ biến, {n} người đã đánh giá"
 
 
 class RandomRec(Recommender):
@@ -70,4 +70,4 @@ class RandomRec(Recommender):
         return rng.random(len(item_ids))
 
     def explain(self, user_id: int, item_id: int) -> str:
-        return "Chon ngau nhien (baseline)"
+        return "Chọn ngẫu nhiên (baseline)"

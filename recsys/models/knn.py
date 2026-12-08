@@ -256,7 +256,7 @@ class ItemKNN(_KnnBase):
         w = {m: s for m, s in zip(srow.indices, srow.data)}
         best = sorted(shared, key=lambda m: -w[m])[:3]
         ten = ", ".join(self._title(int(self.items_[m])) for m in best)
-        return f"Vi ban da danh gia {len(shared)} phim tuong tu (gan nhat: {ten})"
+        return f"Vì bạn đã đánh giá {len(shared)} phim tương tự (gần nhất: {ten})"
 
     def _title(self, item_id: int) -> str:
         if self.titles is None:
@@ -371,4 +371,4 @@ class UserKNN(_KnnBase):
         n = len(raters & set(srow.indices.tolist()))
         if n == 0:
             return ""
-        return f"{n} nguoi co so thich giong ban da danh gia phim nay"
+        return f"{n} người có sở thích giống bạn đã đánh giá phim này"

@@ -78,9 +78,9 @@ class TestImplicit:
         m = MF(factors=2, reg=0.1, alpha=10, n_iter=15, titles=titles).fit(TRAIN)
         i = m.recommend(1, k=1)[0]
         txt = m.explain(1, i)
-        assert txt.startswith("Vi ban da xem Phim ")
+        assert txt.startswith("Vì bạn đã xem Phim ")
         seen = set(TRAIN.loc[TRAIN["user_id"] == 1, "item_id"])
-        for ten in txt.removeprefix("Vi ban da xem ").split(", "):
+        for ten in txt.removeprefix("Vì bạn đã xem ").split(", "):
             assert int(ten.split()[1]) in seen
 
     def test_explain_rong_khi_khong_biet_user_hay_item(self):

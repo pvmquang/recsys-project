@@ -193,7 +193,7 @@ class BPR(Recommender):
         if not top:
             return ""
         ten = ", ".join(self._title(j) for j in top)
-        return f"Giong cac phim ban da xem: {ten}"
+        return f"Giống các phim bạn đã xem: {ten}"
 
     def _title(self, item_id: int) -> str:
         if self.titles is None:

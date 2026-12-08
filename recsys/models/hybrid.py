@@ -266,10 +266,10 @@ class Hybrid(Recommender):
     def explain(self, user_id: int, item_id: int) -> str:
         nhanh = self.branch(user_id, item_id)
         if nhanh == PHO_BIEN:
-            return "Ban chua co lich su xem. " + self.fallback.explain(user_id, item_id)
+            return "Bạn chưa có lịch sử xem. " + self.fallback.explain(user_id, item_id)
         if nhanh == NOI_DUNG:
             txt = self.content.explain(user_id, item_id)
-            return "Phim moi, chua ai danh gia. " + txt if txt else ""
+            return "Phim mới, chưa ai đánh giá. " + txt if txt else ""
         if nhanh == KHONG:
             return ""
         n_cf, n_ct, _, _ = self._parts(user_id, np.array([item_id]))

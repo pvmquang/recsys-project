@@ -142,7 +142,7 @@ class TestAlphaTheoLichSu:
     def test_explain_dung_alpha_cua_user(self):
         """alpha = 1 nhung user 1 duoi nguong: cau giai thich lay tu CF."""
         m = hoc(alpha=1.0, ramp="nguong", ramp_n=3)
-        assert m.explain(1, 3).startswith("Phim pho bien")
+        assert m.explain(1, 3).startswith("Phim phổ biến")
 
     def test_ramp_sai_bao_loi(self):
         with pytest.raises(ValueError):
@@ -160,16 +160,16 @@ class TestPhanVi:
 
 class TestGiaiThich:
     def test_user_moi(self):
-        assert hoc().explain(999, 1).startswith("Ban chua co lich su xem")
+        assert hoc().explain(999, 1).startswith("Bạn chưa có lịch sử xem")
 
     def test_phim_moi(self):
         txt = hoc().explain(1, 9)
-        assert txt.startswith("Phim moi, chua ai danh gia.")
+        assert txt.startswith("Phim mới, chưa ai đánh giá.")
         assert "Action" in txt
 
     def test_phim_da_co_nguoi_xem_lay_cau_cua_nhanh_dong_gop_nhieu_hon(self):
-        assert hoc(alpha=0.0).explain(1, 3).startswith("Phim pho bien")
-        assert hoc(alpha=1.0).explain(1, 3).startswith("Vi ban hay xem phim co")
+        assert hoc(alpha=0.0).explain(1, 3).startswith("Phim phổ biến")
+        assert hoc(alpha=1.0).explain(1, 3).startswith("Vì bạn hay xem phim có")
 
     def test_khong_bang_chung_thi_rong(self):
         assert hoc().explain(1, 10) == ""
