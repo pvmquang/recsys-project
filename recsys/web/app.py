@@ -7,12 +7,15 @@ Khong luu trang thai phia server: phim nguoi dung moi da chon nam tren URL
 from __future__ import annotations
 
 import random
+from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from recsys.web.service import DemoService
 
 POSTER_URL = "https://image.tmdb.org/t/p/w185"
+#: CSS va font dung chung voi recsys.serve, de hai giao dien cung mot bo nhan dien.
+STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 
 
 def parse_picks(values: list[str]) -> dict[int, float]:
@@ -30,7 +33,7 @@ def parse_picks(values: list[str]) -> dict[int, float]:
 
 
 def create_app(service: DemoService, posters: bool = True) -> Flask:
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=STATIC_DIR)
     app.config["SERVICE"] = service
 
     @app.context_processor

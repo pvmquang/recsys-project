@@ -34,7 +34,9 @@ web = ["flask"]
 include = ["recsys*"]
 
 [tool.setuptools.package-data]
-"recsys.web" = ["templates/*.html", "static/*"]
+"recsys" = ["static/*.css", "static/fonts/*.woff2"]
+"recsys.web" = ["templates/*.html"]
+"recsys.serve" = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

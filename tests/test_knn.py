@@ -141,7 +141,7 @@ class TestItemKNN:
 
     def test_explain_dan_ten_phim_lam_cham_diem(self):
         m = ItemKNN(k=3).fit(TRAIN)
-        assert "tuong tu" in m.explain(1, 40)
+        assert "tương tự" in m.explain(1, 40)
 
     def test_explain_in_TEN_phim_khi_co_titles(self):
         """Cau giai thich hien len giao dien va slide -- 'gan nhat: 10, 20' khong
@@ -152,7 +152,7 @@ class TestItemKNN:
 
     def test_explain_thieu_ten_thi_in_ma_phim_khong_nem(self):
         txt = ItemKNN(k=3, titles={}).fit(TRAIN).explain(1, 40)
-        assert "gan nhat" in txt
+        assert "gần nhất" in txt
 
     def test_adjusted_cosine_KHONG_bat_mac_dinh(self):
         assert ItemKNN().adjusted is False
@@ -185,7 +185,7 @@ class TestUserKNN:
 
     def test_explain_dem_so_nguoi(self):
         m = UserKNN(k=3).fit(TRAIN)
-        assert "nguoi" in m.explain(1, 40)
+        assert "người" in m.explain(1, 40)
 
 
 class TestHopDong:

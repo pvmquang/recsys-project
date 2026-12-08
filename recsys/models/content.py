@@ -155,7 +155,7 @@ class ContentBased(Recommender):
             if "year" in self.fields:
                 dec = decade_token(row.get("title", ""))
                 if dec:
-                    out.setdefault(dec, f"thap nien {dec.split('_')[1]}")
+                    out.setdefault(dec, f"thập niên {dec.split('_')[1]}")
         return out
 
     def _build_items(self) -> None:
@@ -283,9 +283,9 @@ class ContentBased(Recommender):
         ten_f = ", ".join(self.labels_.get(t, t) for t in top_f)
         contrib = self.contributions(user_id, item_id)
         top_i = [i for i, v in sorted(contrib.items(), key=lambda kv: -kv[1]) if v > 0][:2]
-        txt = f"Vi ban hay xem phim co: {ten_f}"
+        txt = f"Vì bạn hay xem phim có: {ten_f}"
         if top_i:
-            txt += f" (giong nhat: {', '.join(self._title(i) for i in top_i)})"
+            txt += f" (giống nhất: {', '.join(self._title(i) for i in top_i)})"
         return txt
 
     def _title(self, item_id: int) -> str:

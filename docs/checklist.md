@@ -174,3 +174,17 @@ một lần, rồi chạy lại toàn bộ.
 - [x] **3.3 `pyproject.toml` + `pip install -e .`**, bỏ `sys.path.insert` trong script · @... · *RV*
 - [x] **3.4 README hướng dẫn cài bằng `requirements-lock.txt`** để 3 máy cùng phiên bản · @... · *RV*
 - [x] **3.5 Lưu kết quả kèm seed + git commit hash** · @... · *RV*
+
+---
+
+## Đợt 4 — Sản phẩm
+
+- [x] **4.1 Gói `recsys/serve/`: gợi ý theo tình huống của từng user** · @...
+  - Đầu ra của đồ án là sản phẩm gợi ý cho từng người dùng, không chỉ bảng so sánh mô hình.
+  - Kết quả: `Policy` (B9) chọn Popularity, BPR hay B7 theo số phim đã chấm, `N_IT = 10` chọn
+    trên validation (`scripts/exp_policy.py`). Ở 1 tương tác B9 hơn B7 +0.010 nDCG@10, có ý nghĩa.
+    `Policy.fold_in()` phục vụ user mới, ngang vector đã huấn luyện (0.5250 so với 0.5215, nhiễu).
+    `Engine` huấn luyện trên toàn bộ dữ liệu, ghi log đánh giá mới; `python -m recsys.serve` chạy
+    API JSON và trang web. Số liệu: [so-lieu-serve.md](so-lieu-serve.md).
+- [ ] **4.2 Cả nhóm thống nhất trọng tâm sản phẩm trong báo cáo và slide** · @...
+  - Slide hiện trình bày so sánh B0-B8. Cần thêm phần sản phẩm: ba tình huống, fold-in, API.

@@ -4,26 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Hệ gợi ý phim{% endblock %} · IT4613</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/oswald-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="brand" href="{{ url_for('index') }}">Hệ gợi ý phim lai ghép</a>
-      <nav>
-        <a href="{{ url_for('index') }}">Người dùng</a>
-        <a href="{{ url_for('random_user') }}">Ngẫu nhiên</a>
-        <a href="{{ url_for('guest') }}">Người dùng mới</a>
-      </nav>
+  {% set nav = nav | default('') %}
+  <header class="nav">
+    <a class="logo" href="{{ url_for('index') }}">Phim <em>lai ghép</em></a>
+    <nav class="nav-links" aria-label="Trang">
+      <a href="{{ url_for('index') }}" {% if nav == 'index' %}aria-current="page"{% endif %}>Người dùng</a>
+      <a href="{{ url_for('random_user') }}">Ngẫu nhiên</a>
+      <a href="{{ url_for('guest') }}" {% if nav == 'guest' %}aria-current="page"{% endif %}>Người dùng mới</a>
+    </nav>
+    <div class="nav-right">
+      <span class="pill"><span class="dot"></span>{{ svc.dataset }} · seed {{ svc.split.seed }}</span>
     </div>
   </header>
-  <main class="wrap">
+  <main>
     {% block content %}{% endblock %}
   </main>
-  <footer class="wrap foot">
-    Đồ án IT4613. Mô hình huấn luyện trên tập train của {{ svc.dataset }}
-    (leave-one-out theo thời gian, seed {{ svc.split.seed }}).
-    Ảnh bìa và metadata: TMDB.
+  <footer class="foot">
+    <div class="wrap">
+      <span>Đồ án IT4613. Mô hình huấn luyện trên tập train của {{ svc.dataset }}
+        (leave-one-out theo thời gian, seed {{ svc.split.seed }}).</span>
+      <span>Ảnh bìa và metadata: TMDB.</span>
+    </div>
   </footer>
 </body>
 </html>

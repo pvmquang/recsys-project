@@ -110,7 +110,7 @@ class TestGiaiThich:
     def test_explain_neu_dac_trung_va_phim_da_xem(self):
         m = hoc(fields=("genres",), titles={1: "Alien", 2: "Aliens"})
         txt = m.explain(1, 3)
-        assert txt.startswith("Vi ban hay xem phim co: Action")
+        assert txt.startswith("Vì bạn hay xem phim có: Action")
         assert "Alien" in txt
 
     def test_explain_hien_ten_nguoi_dung_chinh_ta(self):

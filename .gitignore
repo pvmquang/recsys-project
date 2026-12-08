@@ -5,6 +5,7 @@ __pycache__/
 .env
 data/raw/
 data/cache/
+data/serve/
 reports/*.csv
 reports/*.png
 .ipynb_checkpoints/

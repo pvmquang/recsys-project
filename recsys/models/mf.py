@@ -251,7 +251,7 @@ class MF(Recommender):
         if not top:
             return ""
         ten = ", ".join(self._title(j) for j in top)
-        return f"Vi ban da xem {ten}"
+        return f"Vì bạn đã xem {ten}"
 
     def _title(self, item_id: int) -> str:
         if self.titles is None:

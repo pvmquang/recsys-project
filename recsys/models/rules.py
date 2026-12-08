@@ -291,10 +291,10 @@ class AssociationRules(Recommender):
         b = self.best_rule(user_id, item_id)
         if b is None:
             return ""
-        ten = " va ".join(self._title(i) for i in b["ve_trai"])
+        ten = " và ".join(self._title(i) for i in b["ve_trai"])
         return (
-            f"Nguoi cham {ten} trong cung mot phien thuong cham ca phim nay "
-            f"(do tin cay {b['confidence']:.0%}, {b['so_phien']} phien)"
+            f"Người chấm {ten} trong cùng một phiên thường chấm cả phim này "
+            f"(độ tin cậy {b['confidence']:.0%}, {b['so_phien']} phiên)"
         )
 
     def _title(self, item_id: int) -> str:

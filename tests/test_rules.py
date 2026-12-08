@@ -131,8 +131,8 @@ class TestGiaiThich:
         b = m.best_rule(7, 6)
         assert b["so_phien"] == 4 and b["confidence"] == pytest.approx(0.4)
         txt = m.explain(7, 6)
-        assert txt.startswith("Nguoi cham Alien")
-        assert "do tin cay 40%, 4 phien" in txt
+        assert txt.startswith("Người chấm Alien")
+        assert "độ tin cậy 40%, 4 phiên" in txt
 
     def test_explain_rong_khi_khong_co_luat(self):
         m = hoc()

@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Không tìm thấy{% endblock %}
 {% block content %}
-<div class="page-head">
-  <h1>Không tìm thấy</h1>
-  <p>Người dùng hoặc mô hình này không có trong demo. Chỉ người dùng thuộc tập kiểm tra mới có trang riêng.</p>
-  <p><a href="{{ url_for('index') }}">Về trang chủ</a></p>
-</div>
+<section class="hero" style="border-bottom:0;min-height:60vh">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker mask"><span style="--i:0">Không tìm thấy</span></p>
+      <h1 class="display headline"><span class="mask"><span style="--i:1">404</span></span></h1>
+    </div>
+    <div class="hero-side fade-in" style="--i:3">
+      <p class="lede">Người dùng hoặc mô hình này không có trong demo. Chỉ người dùng thuộc tập kiểm tra mới có trang riêng.</p>
+      <p><a class="link-u" href="{{ url_for('index') }}">Về trang chủ&nbsp;→</a></p>
+    </div>
+  </div>
+</section>
 {% endblock %}

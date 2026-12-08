@@ -1,56 +1,89 @@
 {% extends "base.html" %}
+{% set nav = 'index' %}
 {% block content %}
 <section class="hero">
-  <h1>Hệ gợi ý phim lai ghép</h1>
-  <p>
-    Chọn một người dùng MovieLens để xem lịch sử, phim họ thực sự xem tiếp theo,
-    và gợi ý của từng mô hình kèm câu giải thích.
-  </p>
-  <form class="pick" action="{{ url_for('go') }}" method="get">
-    <input type="number" name="uid" min="{{ svc.users[0] }}" max="{{ svc.users[-1] }}"
-           placeholder="Mã người dùng ({{ svc.users[0] }}–{{ svc.users[-1] }})" required>
-    <button type="submit">Xem</button>
-    <a class="btn ghost" href="{{ url_for('random_user') }}">Ngẫu nhiên</a>
-  </form>
-  {% if loi %}<p class="err">{{ loi }}</p>{% endif %}
-  <p class="chips">
-    Gợi ý thử, theo số phim trong train:
-    {% for s in samples %}
-      <a class="chip" href="{{ url_for('user', uid=s.user_id) }}">#{{ s.user_id }} · {{ s.n }} phim</a>
-    {% endfor %}
-  </p>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker mask"><span style="--i:0">Đồ án IT4613 · MovieLens và TMDB</span></p>
+      <h1 class="display headline">
+        <span class="mask"><span style="--i:1">Gợi ý phim</span></span>
+        <span class="mask"><span style="--i:2">lai ghép</span></span>
+      </h1>
+    </div>
+    <div class="hero-side fade-in" style="--i:4">
+      <p class="lede">
+        Chọn một người dùng MovieLens để xem lịch sử, phim họ thực sự xem tiếp theo,
+        và gợi ý của từng mô hình kèm câu giải thích.
+      </p>
+      <form action="{{ url_for('go') }}" method="get">
+        <label class="label" for="uid">Mã người dùng ({{ svc.users[0] }}–{{ svc.users[-1] }})</label>
+        <div class="row">
+          <input class="field num" id="uid" type="number" name="uid" min="{{ svc.users[0] }}" max="{{ svc.users[-1] }}"
+                 placeholder="ví dụ: {{ samples[0].user_id if samples else svc.users[0] }}" required>
+          <button class="btn" type="submit">Xem</button>
+          <a class="btn ghost" href="{{ url_for('random_user') }}">Ngẫu nhiên</a>
+        </div>
+        {% if loi %}<p class="err" style="margin-top:10px">{{ loi }}</p>{% endif %}
+      </form>
+    </div>
+  </div>
+  {% if samples %}
+  <div class="wrap hero-meta fade-in" style="--i:6">
+    <span class="kicker mute">Gợi ý thử, theo số phim trong train</span>
+    <div class="chips">
+      {% for s in samples %}
+        <a class="chip" href="{{ url_for('user', uid=s.user_id) }}">#{{ s.user_id }} <span class="n">{{ s.n }} phim</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
 </section>
 
-<section>
-  <h2>Mô hình đang nạp</h2>
-  <table class="models">
-    <thead><tr><th>Bậc</th><th>Mô hình</th><th>Cách gợi ý</th><th>Người dùng mới</th></tr></thead>
-    <tbody>
-    {% for key, model in svc.models.items() %}
-      {% set s = svc.specs[key] %}
-      <tr>
-        <td><code>{{ model.name.split("-")[0] }}</code></td>
-        <td>{{ s.label }}</td>
-        <td>{{ s.mo_ta }}</td>
-        <td>
-          {% if s.guest == "refit" %}huấn luyện lại, vài giây
-          {% elif s.guest == "fold_in" %}nạp lịch sử, giữ luật
-          {% elif s.guest == "cham" %}huấn luyện lại, khoảng 1 phút
-          {% else %}<span class="muted">không</span>{% endif %}
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<section class="wrap" style="padding-top:56px;padding-bottom:24px">
+  <div class="sec-head">
+    <h2 class="h2">Mô hình đang nạp</h2>
+    <span class="kicker mute">{{ svc.models | length }} bậc · cùng một Split</span>
+  </div>
+  <div class="table-wrap">
+    <table class="t">
+      <thead><tr><th>Bậc</th><th>Mô hình</th><th>Cách gợi ý</th><th>Người dùng mới</th></tr></thead>
+      <tbody>
+      {% for key, model in svc.models.items() %}
+        {% set s = svc.specs[key] %}
+        <tr>
+          <td class="code">{{ model.name.split("-")[0] }}</td>
+          <td>{{ s.label }}</td>
+          <td class="mute">{{ s.mo_ta }}</td>
+          <td class="mute">
+            {% if s.guest == "refit" %}huấn luyện lại, vài giây
+            {% elif s.guest == "fold_in" %}nạp lịch sử, giữ luật
+            {% elif s.guest == "cham" %}huấn luyện lại, khoảng 1 phút
+            {% else %}không{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 
-<section class="note">
-  <h2>Cách đọc kết quả</h2>
-  <ul>
-    <li>Phim cuối cùng của mỗi người bị giấu khỏi dữ liệu huấn luyện. Gợi ý trúng phim đó được tô màu.</li>
-    <li>Hạng trong 100 ứng viên là giao thức của bảng chính (1 phim đúng, 99 phim âm lấy mẫu).
-        Hạng trên toàn danh mục khó hơn nhiều.</li>
-    <li>Một người dùng chỉ là một mẫu. Kết luận so sánh mô hình nằm trong README, có khoảng tin cậy.</li>
-  </ul>
+<section class="wrap" style="padding-top:40px;padding-bottom:72px">
+  <div class="sec-head"><h2 class="h2">Cách đọc kết quả</h2></div>
+  <div class="acc">
+    <details open>
+      <summary>Phim bị giấu</summary>
+      <p class="acc-body prose">Phim cuối cùng của mỗi người bị giấu khỏi dữ liệu huấn luyện.
+        Gợi ý trúng phim đó được viền vàng.</p>
+    </details>
+    <details>
+      <summary>Hai cách xếp hạng</summary>
+      <p class="acc-body prose">Hạng trong 100 ứng viên là giao thức của bảng chính (1 phim đúng,
+        99 phim âm lấy mẫu). Hạng trên toàn danh mục khó hơn nhiều.</p>
+    </details>
+    <details>
+      <summary>Một người dùng chỉ là một mẫu</summary>
+      <p class="acc-body prose">Kết luận so sánh mô hình nằm trong README, có khoảng tin cậy.</p>
+    </details>
+  </div>
 </section>
 {% endblock %}
