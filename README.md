@@ -19,6 +19,8 @@ python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 800
 python -m recsys.web            # web demo đối chiếu mô hình, xem mục "Web demo"
 ```
 
+Kiểm tra từng chức năng theo [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).
+
 Cài bằng `requirements-lock.txt`, **không** bằng `requirements.txt`. File thứ hai
 chỉ ghim gói trực tiếp, còn gói kéo theo (`threadpoolctl`, `joblib`…) vẫn có thể
 lệch giữa ba máy. Thêm thư viện mới thì sửa `requirements.txt`, cài, rồi ghim lại:
@@ -469,7 +471,7 @@ nằm ở `service.py`.
   cộng các phim đã chọn, tổng khoảng 6 giây. B6 giữ luật đã khai phá, chỉ nạp lịch sử mới
   (`fold_in`). B7 huấn luyện lại khoảng 1 phút nếu người dùng chọn. B3, B4, B8 không có, vì cần
   vector riêng cho người mới mà muốn có vector đó phải huấn luyện lại cả mô hình.
-- Câu giải thích là chuỗi do mô hình trả về, nên vẫn là tiếng Việt không dấu.
+- Câu giải thích là chuỗi do `explain()` của mô hình trả về.
 
 ## Metadata TMDB
 
@@ -538,6 +540,7 @@ scripts/exp_lightgcn.py  thí nghiệm B8: chọn K, đóng góp của đồ th�
 scripts/exp_policy.py  thí nghiệm B9: chọn N_IT, so với B7 và BPR, fold-in so với huấn luyện lại
 scripts/so_lieu_slide.py  mọi số cho slide, kèm CI 95% (in Markdown)
 tests/                 chốt độ đo, phép chia, runner, CI, metadata, KNN, MF, BPR, B5-B9, web, sản phẩm (318 test)
+docs/huong-dan-su-dung.md  tự kiểm tra mọi chức năng, từ cài đặt tới API
 docs/checklist.md      việc cần sửa, chia đợt, có người phụ trách
 docs/so-lieu-slide.md  số liệu và câu cần sửa cho từng slide
 docs/so-lieu-dot-2.md  số liệu và kết luận của 2.4, 2.5, 2.8
