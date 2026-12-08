@@ -4,108 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gợi ý phim</title>
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f1a);--ink:light-dark(#10131c,#e6e9f2);--mute:light-dark(#596075,#98a0b5);--line:light-dark(#dde2ee,#262d45);--zone:light-dark(#f1f4ff,#141b36);--co:light-dark(#1240e0,#7c97ff);--hot:light-dark(#d93a16,#ff6e4a)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:var(--co);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
-header h1{margin:0;font-size:22px}
-header span{font-size:13px;opacity:.85}
-main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px);max-width:1300px;margin:0 auto}
-aside section,.panel{border:1px solid var(--line);padding:12px 14px;margin-bottom:14px}
-h2{font-size:16px;margin:0 0 8px}
-input{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-button{font:inherit;padding:6px 12px;border:1px solid var(--co);background:var(--co);color:#fff;cursor:pointer;min-height:36px}
-button.ghost{background:transparent;color:var(--co)}
-.row{display:flex;gap:6px;margin-top:6px}
-.case{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;margin-bottom:14px}
-.case b{font-size:18px}
-.case small{color:var(--mute);display:block;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.card{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}
-.card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--zone)}
-.card .t{font-weight:600;cursor:pointer;color:var(--co)}
-.meta{font-size:12.5px;color:var(--mute)}
-.tag{font-size:12px;padding:1px 6px;background:var(--zone);color:var(--co);align-self:flex-start}
-.tag.moi{color:var(--hot)}
-.why{font-size:13px}
-.stars{display:flex;gap:2px;margin-top:auto}
-.stars button{padding:2px 6px;min-height:30px;background:transparent;color:var(--mute);border-color:var(--line)}
-.stars button:hover{color:var(--hot);border-color:var(--hot)}
-ul.list{list-style:none;padding:0;margin:0;font-size:13.5px}
-ul.list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
-.msg{color:var(--hot);font-size:13.5px;min-height:1em}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
-</style>
+<link rel="preload" href="{{ url_for('static', filename='fonts/oswald-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
 </head>
 <body>
-<header><h1>Gợi ý phim</h1><span id="status">đang tải</span></header>
+<header class="nav">
+  <a class="logo" href="/">Phim <em>gợi ý</em></a>
+  <nav class="nav-links" aria-label="Trang">
+    <a href="/" aria-current="page">Gợi ý</a>
+    <a href="/api/health">API</a>
+  </nav>
+  <div class="nav-right">
+    <span class="pill" id="status"><span class="dot"></span>đang tải</span>
+  </div>
+</header>
+
 <main>
-  <aside>
-    <section>
-      <h2>Bạn là ai</h2>
-      <label for="uid" class="meta">Mã người dùng (MovieLens 1-610, hoặc mã vừa tạo)</label>
-      <div class="row"><input id="uid" inputmode="numeric" value="1"><button id="open">Mở</button></div>
-      <div class="row"><button id="new" class="ghost">Tạo người dùng mới</button></div>
-      <p class="msg" id="msg"></p>
-    </section>
-    <section>
-      <h2>Tìm phim đã xem để chấm</h2>
-      <input id="q" placeholder="ví dụ: matrix">
-      <ul class="list" id="found"></ul>
-    </section>
-    <section>
-      <h2>Lịch sử gần nhất</h2>
-      <ul class="list" id="hist"></ul>
-    </section>
-  </aside>
-  <div>
-    <div class="case" id="case"><b>Chọn người dùng</b></div>
-    <div class="grid" id="recs"></div>
-    <div class="panel" id="simPanel" hidden style="margin-top:18px">
-      <h2 id="simTitle"></h2>
-      <ul class="list" id="sim"></ul>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker mask"><span style="--i:0" id="kicker">Gợi ý cho người dùng</span></p>
+        <h1 class="display headline" id="who"><span class="mask"><span style="--i:1">Gợi ý phim</span></span></h1>
+      </div>
+      <div class="hero-side fade-in" style="--i:3" id="case">
+        <p class="lede">Chọn người dùng ở cột bên trái.</p>
+      </div>
     </div>
+  </section>
+
+  <div class="wrap layout">
+    <aside class="aside">
+      <div class="block">
+        <p class="kicker">Bạn là ai</p>
+        <label for="uid" class="label">Mã người dùng (MovieLens 1–610, hoặc mã vừa tạo)</label>
+        <div class="row">
+          <input class="field num" id="uid" inputmode="numeric" value="1" autocomplete="off">
+          <button class="btn" id="open">Mở</button>
+        </div>
+        <button class="btn ghost block" id="new" style="margin-top:10px">Tạo người dùng mới</button>
+        <p class="err" id="msg" role="status" style="margin-top:10px"></p>
+      </div>
+
+      <div class="block">
+        <p class="kicker">Chấm phim đã xem</p>
+        <input class="field" id="q" type="search" placeholder="Tên tiếng Anh, ví dụ: matrix" aria-label="Tìm phim" autocomplete="off">
+        <ul class="rows stack" id="found" style="margin-top:14px;border-top:0"></ul>
+      </div>
+
+      <div class="block">
+        <p class="kicker"><span>Lịch sử gần nhất</span><span class="mute" id="histN"></span></p>
+        <ol class="rows clip" id="hist"></ol>
+      </div>
+    </aside>
+
+    <section>
+      <div class="sec-head">
+        <h2 class="h2">Dành cho bạn</h2>
+        <span class="kicker mute" id="recN"></span>
+      </div>
+      <div class="grid" id="recs"></div>
+    </section>
   </div>
 </main>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+  <div class="drawer-head">
+    <div>
+      <p class="kicker mute" id="simKind" style="margin-bottom:8px"></p>
+      <h2 class="h2" id="simTitle"></h2>
+    </div>
+    <button class="drawer-close" id="simClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="drawer-body"><ul class="rows" id="sim" style="border-top:0"></ul></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Đồ án IT4613. Huấn luyện trên toàn bộ dữ liệu, chọn mô hình theo số tương tác của người dùng.</span>
+    <span>Ảnh bìa và metadata: TMDB.</span>
+  </div>
+</footer>
+
 <script>
 {
   const POSTER = {{ poster_url|tojson }};
   const $ = id => document.getElementById(id);
   let user = null;
+  let lastFocus = null;
+  /** item_id -> ten phim, de ngan keo "phim tuong tu" co tieu de. */
+  const titles = new Map();
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api = async (path, opt) => {
-    const r = await fetch(path, opt);
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.loi || r.statusText);
-    return j;
+    document.body.classList.add('loading');
+    try {
+      const r = await fetch(path, opt);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.loi || r.statusText);
+      return j;
+    } finally { document.body.classList.remove('loading'); }
   };
   const post = (path, ratings) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'},
                                               body: JSON.stringify({ratings})});
-  const stars = id => '<div class="stars">' + [1,2,3,4,5].map(s =>
+  const remember = items => items.forEach(m => titles.set(m.item_id, m.title));
+  const stars = id => '<div class="stars" role="group" aria-label="Chấm điểm">' + [1,2,3,4,5].map(s =>
       `<button data-rate="${id}:${s}" title="Đã xem, ${s} sao">${s}★</button>`).join('') + '</div>';
+  const cover = (m, size = '') => `<div class="poster ${size}"><span class="initial" aria-hidden="true">${esc((m.title || '?')[0])}</span>` +
+      (POSTER && m.poster ? `<img src="${esc(POSTER + m.poster)}" alt="" loading="lazy" onerror="this.remove()">` : '') + '</div>';
+  const sub = m => [m.year, (m.genres || []).join(', ')].filter(Boolean).map(esc).join(' · ');
+  const pad = n => String(n).padStart(2, '0');
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
 
   function showRecs(d) {
     user = d.user_id;
     $('uid').value = user;
     try { localStorage.setItem('uid', user); } catch (e) {}
-    $('case').innerHTML = `<b>${esc(d.nhan)}</b> · ${d.n_lich_su} đánh giá` +
-      (d.fold_in ? ' · fold-in' : ' · vector đã huấn luyện') + ` · ${d.ms} ms<small>${esc(d.ly_do)}</small>`;
-    $('recs').innerHTML = d.goi_y.map(m => `<div class="card">
-        ${POSTER && m.poster ? `<img src="${esc(POSTER + m.poster)}" alt="" loading="lazy">` : ''}
-        <span class="t" data-sim="${m.item_id}">${m.rank}. ${esc(m.title)}</span>
-        <span class="meta">${esc(m.year)} · ${esc(m.genres.join(', '))} · ${m.views} lượt xem</span>
-        <span class="tag ${m.phim_moi ? 'moi' : ''}">${esc(m.nhan_nhanh)}</span>
-        <span class="why">${esc(m.giai_thich)}</span>
-        ${stars(m.item_id)}</div>`).join('') || '<p>Không có gợi ý.</p>';
+    remember(d.goi_y);
+    // Thay nut moi de hoat anh chu truot len chay lai khi doi nguoi dung.
+    $('who').innerHTML = `<span class="mask"><span style="--i:1">#${esc(user)}</span></span>`;
+    $('case').innerHTML = `
+      <div class="chips"><span class="chip on">${esc(d.nhan)}</span>
+        <span class="chip">${d.n_lich_su} đánh giá</span>
+        <span class="chip">${d.fold_in ? 'fold-in' : 'vector đã huấn luyện'}</span>
+        <span class="chip"><span class="n">${d.ms} ms</span></span></div>
+      <p class="lede">${esc(d.ly_do)}</p>`;
+    $('recN').textContent = d.goi_y.length ? `${d.goi_y.length} gợi ý` : '';
+    $('recs').innerHTML = d.goi_y.map(m => `<article class="card">
+        <div class="frame">${cover(m)}</div>
+        <div class="card-top"><span class="card-rank">${pad(m.rank)}</span>
+          <button class="card-title" data-sim="${m.item_id}" title="Xem phim tương tự">${esc(m.title)}</button></div>
+        <p class="card-sub">${sub(m)}</p>
+        <p class="card-meta">${m.views} lượt xem</p>
+        ${m.nhan_nhanh ? `<p class="badges"><span class="badge ${m.phim_moi ? 'new' : ''}">${esc(m.nhan_nhanh)}</span></p>` : ''}
+        ${m.giai_thich ? `<p class="card-why">${esc(m.giai_thich)}</p>` : ''}
+        ${stars(m.item_id)}</article>`).join('')
+      || '<p class="empty" style="grid-column:1/-1">Không có gợi ý.</p>';
     loadHistory();
   }
 
   async function loadHistory() {
     const h = await api(`/api/users/${user}/history`);
+    remember(h.items);
+    $('histN').textContent = h.items.length || '';
     $('hist').innerHTML = h.items.slice(0, 12).map(m =>
-      `<li><span>${esc(m.title)}</span><span>${m.rating}★</span></li>`).join('') || '<li>Chưa có</li>';
+      `<li><span class="r">${m.rating}★</span><span class="t">${esc(m.title)}` +
+      `${m.year ? ` <span class="it">(${esc(m.year)})</span>` : ''}</span></li>`).join('')
+      || '<li class="empty-row">Chưa có đánh giá nào.</li>';
   }
 
   async function open(uid) {
@@ -116,19 +171,36 @@ ul.list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justif
 
   async function rate(item, r) {
     if (user === null) return;
-    try { showRecs(await post(`/api/users/${user}/ratings`, [{item_id: item, rating: r}])); }
-    catch (e) { $('msg').textContent = e.message; }
+    try {
+      showRecs(await post(`/api/users/${user}/ratings`, [{item_id: item, rating: r}]));
+      toast(`Đã ghi ${r}★ · ${titles.get(item) || 'phim ' + item}`);
+    } catch (e) { $('msg').textContent = e.message; }
   }
 
-  async function similar(item) {
-    const d = await api(`/api/movies/${item}/similar`);
-    $('simPanel').hidden = false;
-    $('simTitle').textContent = d.theo === 'noi_dung' ? 'Phim giống về nội dung (phim chưa ai xem)'
-                               : 'Người xem phim này cũng xem';
-    $('sim').innerHTML = d.items.map(x =>
-      `<li><span class="t" data-sim="${x.item_id}">${esc(x.title)} (${esc(x.year)})</span><span>${x.do_giong.toFixed(2)}</span></li>`).join('')
-      || '<li>Không có</li>';
-    $('simPanel').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  function closeDrawer() {
+    $('drawer').classList.remove('open');
+    $('scrim').classList.remove('open');
+    if (lastFocus) lastFocus.focus();
+  }
+
+  async function similar(item, from) {
+    let d;
+    try { d = await api(`/api/movies/${item}/similar`); }
+    catch (e) { toast(e.message); return; }
+    remember(d.items);
+    $('simKind').textContent = d.theo === 'noi_dung' ? 'Giống về nội dung · phim chưa ai xem'
+                              : 'Người xem phim này cũng xem';
+    $('simTitle').textContent = titles.get(item) || `Phim ${item}`;
+    $('sim').innerHTML = d.items.map((x, i) => `<li class="sim" style="--i:${i}">${cover(x, 'xs')}
+        <div><button class="card-title" data-sim="${x.item_id}">${esc(x.title)}</button>
+          <p class="card-sub">${sub(x)}</p></div>
+        <span class="score" title="Độ giống">${x.do_giong.toFixed(2)}</span></li>`).join('')
+      || '<li class="empty-row">Không có phim tương tự.</li>';
+    if (!$('drawer').classList.contains('open')) lastFocus = from || document.activeElement;
+    $('drawer').classList.add('open');
+    $('scrim').classList.add('open');
+    $('drawer').querySelector('.drawer-body').scrollTop = 0;
+    $('simClose').focus();
   }
 
   let timer;
@@ -138,8 +210,10 @@ ul.list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justif
       const q = $('q').value.trim();
       if (!q) { $('found').innerHTML = ''; return; }
       const d = await api(`/api/movies/search?q=${encodeURIComponent(q)}&k=8`);
+      remember(d.items);
       $('found').innerHTML = d.items.map(m =>
-        `<li><span>${esc(m.title)} (${esc(m.year)})</span>${stars(m.item_id)}</li>`).join('') || '<li>Không thấy</li>';
+        `<li><span class="t">${esc(m.title)}${m.year ? ` <span class="it">(${esc(m.year)})</span>` : ''}</span>` +
+        `${stars(m.item_id)}</li>`).join('') || '<li class="empty-row">Không thấy phim nào.</li>';
     }, 250);
   });
 
@@ -147,15 +221,26 @@ ul.list li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justif
     const r = e.target.closest('[data-rate]');
     if (r) { const [i, s] = r.dataset.rate.split(':'); rate(Number(i), Number(s)); return; }
     const s = e.target.closest('[data-sim]');
-    if (s) similar(Number(s.dataset.sim));
+    if (s) similar(Number(s.dataset.sim), s);
+  });
+  $('simClose').addEventListener('click', closeDrawer);
+  $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('drawer').classList.contains('open')) closeDrawer();
   });
   $('open').addEventListener('click', () => open($('uid').value.trim()));
   $('uid').addEventListener('keydown', e => { if (e.key === 'Enter') open($('uid').value.trim()); });
-  $('new').addEventListener('click', async () => showRecs(await post('/api/users', [])));
+  $('new').addEventListener('click', async () => {
+    try { showRecs(await post('/api/users', [])); toast('Đã tạo người dùng mới'); }
+    catch (e) { $('msg').textContent = e.message; }
+  });
 
   api('/api/health').then(s => {
-    $('status').textContent = `${s.n_ratings.toLocaleString('vi')} đánh giá · ${s.n_users_trained} người dùng · ` +
-      `huấn luyện ${s.trained_at} · ngưỡng ít lịch sử ${s.n_it}`;
+    const when = String(s.trained_at ?? '').replace('T', ' ').slice(0, 16);
+    const text = `${s.n_ratings.toLocaleString('vi')} đánh giá · ${s.n_users_trained} người dùng · ` +
+      `huấn luyện ${when} · ngưỡng ít lịch sử ${s.n_it}`;
+    $('status').innerHTML = `<span class="dot"></span>${esc(text)}`;
+    $('status').title = text;
   });
   let start = '1';
   try { start = localStorage.getItem('uid') || '1'; } catch (e) {}

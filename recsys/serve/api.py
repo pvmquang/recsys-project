@@ -16,11 +16,15 @@ Moi xu ly nam o engine.Engine; day chi doc tham so, goi Engine, tra JSON.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request
 
 from recsys.serve.engine import Engine
 
 POSTER_URL = "https://image.tmdb.org/t/p/w185"
+#: CSS va font dung chung voi recsys.web.
+STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 K_MAX = 50
 
 
@@ -47,7 +51,7 @@ def parse_ratings(body) -> list[tuple[int, float]]:
 
 
 def create_app(engine: Engine, posters: bool = True) -> Flask:
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=STATIC_DIR)
     app.config["ENGINE"] = engine
     app.json.ensure_ascii = False
 
