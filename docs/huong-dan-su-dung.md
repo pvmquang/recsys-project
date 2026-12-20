@@ -55,7 +55,7 @@ user chưa xem. Lệnh thứ ba ghi CSV kèm file `.meta.json` chứa commit và
 
 Cần thấy ba điều sau:
 
-- Bảng in ra khớp bảng "Kết quả hiện có" trong README.
+- Bảng in ra khớp bảng "Kết quả đánh giá" trong README.
 - B0-Random có recall@10 quanh 0.10 và AUC quanh 0.50. Lệch xa hai số này là khung đo lỗi, không phải mô hình lỗi.
 - Trên toàn danh mục, mọi con số thấp hơn nhiều và chênh lệch giữa các mô hình co lại.
 
@@ -249,7 +249,7 @@ số liệu tương ứng trong `docs/`. Các script chạy lâu, chỉ cần kh
 
 | script | nội dung | thời gian | so với |
 |---|---|---|---|
-| `exp_knn.py` | B1, B2: chọn k, theo nhóm user | khoảng 1 phút | README, mục B1/B2 |
+| `exp_knn.py` | B1, B2: chọn k, theo nhóm user | khoảng 1 phút | [so-sanh-ky-thuat.md](so-sanh-ky-thuat.md), mục B1/B2 |
 | `exp_giao_thuc.py` | toàn danh mục, tách AUC, cold-start | 3-5 phút | [so-lieu-dot-2.md](so-lieu-dot-2.md) |
 | `exp_mf.py` | B3 | 15-20 phút | [so-lieu-b3.md](so-lieu-b3.md) |
 | `exp_bpr.py` | B4 | 20-30 phút | [so-lieu-b4.md](so-lieu-b4.md) |
