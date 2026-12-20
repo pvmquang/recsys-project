@@ -247,6 +247,49 @@ class TestEngine:
         # Phim 10 (1990) khong chung dac trung nao voi phim khac.
         assert eng.similar(10)["items"] == []
 
+    def test_chi_tiet_phim_co_so_lieu_movielens_va_phim_tuong_tu(self, eng):
+        d = eng.detail(1)
+        assert d["title"] == eng.movie(1)["title"]
+        # Phim 1 duoc cham 5, 3, 4, 4.
+        assert d["n_danh_gia"] == 4 and d["diem_tb"] == 4.0
+        assert d["directors"] == [] and d["cast"] == [] and d["tmdb_vote"] is None
+        assert d["tuong_tu"]["theo"] == "nguoi_xem"
+        assert d["cho_ban"] is None
+
+    def test_chi_tiet_phim_chua_ai_xem(self, eng):
+        d = eng.detail(9)
+        assert d["n_danh_gia"] == 0 and d["diem_tb"] is None
+        assert d["tuong_tu"]["theo"] == "noi_dung"
+
+    def test_chi_tiet_lay_dao_dien_dien_vien_tu_tmdb(self, tmp_path):
+        meta = META.copy()
+        meta["directors"] = [["Dao Dien A"]] + [[] for _ in range(9)]
+        meta["cast"] = [["Dien Vien B", "Dien Vien C"]] + [[] for _ in range(9)]
+        meta["poster_path"] = ["/p1.jpg"] + [None] * 9
+        meta["vote_average"] = [7.5] + [float("nan")] * 9
+        meta["tmdb_id"] = [603] + [None] * 9
+        e = Engine.build(TRAIN, meta, log=lambda m: None)
+        d = e.detail(1)
+        assert d["directors"] == ["Dao Dien A"]
+        assert d["cast"] == ["Dien Vien B", "Dien Vien C"]
+        assert d["poster"] == "/p1.jpg" and d["tmdb_vote"] == 7.5 and d["tmdb_id"] == 603
+        assert e.detail(2)["tmdb_vote"] is None and e.detail(2)["tmdb_id"] is None
+
+    def test_chi_tiet_voi_user_da_cham_va_chua_cham(self, eng):
+        da = eng.detail(1, user_id=1)["cho_ban"]
+        assert da["da_cham"] == 5.0 and da["giai_thich"] == ""
+        chua = eng.detail(3, user_id=1)["cho_ban"]
+        assert chua["da_cham"] is None
+        # User 1 co 2 tuong tac < n_it mac dinh: nhanh BPR. Cau giai thich cua BPR tuy
+        # du lieu (o day co the rong), trang chi tiet tu xu ly truong hop rong.
+        assert chua["nhanh"] == CF and chua["nhan_nhanh"]
+        assert isinstance(chua["giai_thich"], str)
+
+    def test_chi_tiet_bo_qua_user_la_nhung_nem_loi_phim_la(self, eng):
+        assert eng.detail(1, user_id=12345)["cho_ban"] is None
+        with pytest.raises(KeyError):
+            eng.detail(999)
+
     def test_cham_lai_giu_lan_sau_cung(self):
         a = pd.DataFrame([(1, 1, 2.0, 1)], columns=TRAIN.columns)
         b = pd.DataFrame([(1, 1, 5.0, 9)], columns=TRAIN.columns)
@@ -301,3 +344,28 @@ class TestApi:
         assert client.get("/api/movies/1/similar").status_code == 200
         assert client.get("/api/movies/999/similar").status_code == 404
         assert client.get("/api/movies/search?q=phim 1").get_json()["items"]
+
+    def test_api_chi_tiet_phim(self, client):
+        r = client.get("/api/movies/1?user=1&k=2")
+        assert r.status_code == 200
+        d = r.get_json()
+        assert d["cho_ban"]["da_cham"] == 5.0 and len(d["tuong_tu"]["items"]) <= 2
+        assert client.get("/api/movies/1?user=abc").get_json()["cho_ban"] is None
+        assert client.get("/api/movies/999").status_code == 404
+
+    def test_trang_chi_tiet_phim(self, client):
+        r = client.get("/phim/1")
+        assert r.status_code == 200
+        html = r.get_data(as_text=True)
+        assert "Phim 1" in html and "Đạo diễn" in html and "/phim/" in html
+        assert client.get("/phim/999").status_code == 404
+
+    def test_trang_chi_tiet_thoat_ky_tu_html(self, tmp_path):
+        pytest.importorskip("flask")
+        from recsys.serve.api import create_app
+
+        meta = META.copy()
+        meta["directors"] = [["<script>x</script>"]] + [[] for _ in range(9)]
+        e = Engine.build(TRAIN, meta, log=lambda m: None)
+        html = create_app(e, posters=False).test_client().get("/phim/1").get_data(as_text=True)
+        assert "<script>x</script>" not in html and "&lt;script&gt;" in html

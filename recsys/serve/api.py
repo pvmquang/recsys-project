@@ -4,6 +4,7 @@ Moi xu ly nam o engine.Engine; day chi doc tham so, goi Engine, tra JSON.
 
     GET  /api/health                          trang thai, lan huan luyen, n_it
     GET  /api/movies/search?q=matrix          tim phim theo ten
+    GET  /api/movies/<id>?user=1&k=10         chi tiet phim: TMDB, so lieu, phim tuong tu
     GET  /api/movies/<id>/similar?k=10        phim tuong tu (vua xem X)
     GET  /api/users/<id>/recommendations?k=10 goi y theo tinh huong cua user
     GET  /api/users/<id>/history              danh gia cua user
@@ -12,6 +13,9 @@ Moi xu ly nam o engine.Engine; day chi doc tham so, goi Engine, tra JSON.
     POST /api/recommend                       goi y cho khach, khong ghi lai gi
 
 "ratings" la danh sach {"item_id": 318, "rating": 5}. Thieu rating thi tinh 5.
+
+Trang web: "/" la trang goi y, "/phim/<id>" la trang chi tiet phim. Trang chi tiet
+render phia server nen doc duoc khi tat JavaScript; JS chi them khoi "Voi ban".
 """
 
 from __future__ import annotations
@@ -23,6 +27,8 @@ from flask import Flask, jsonify, render_template, request
 from recsys.serve.engine import Engine
 
 POSTER_URL = "https://image.tmdb.org/t/p/w185"
+#: Anh bia lon cho trang chi tiet. w185 phong to len ~300px se mo.
+POSTER_URL_LON = "https://image.tmdb.org/t/p/w342"
 #: CSS va font dung chung voi recsys.web.
 STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 K_MAX = 50
@@ -72,6 +78,25 @@ def create_app(engine: Engine, posters: bool = True) -> Flask:
     @app.get("/")
     def home():
         return render_template("app.html", poster_url=POSTER_URL if posters else "")
+
+    @app.get("/phim/<int:item_id>")
+    def movie_page(item_id: int):
+        try:
+            m = engine.detail(item_id)
+        except KeyError:
+            return render_template("movie.html", m=None, item_id=item_id,
+                                   poster_url="", poster_url_lon=""), 404
+        return render_template("movie.html", m=m, item_id=item_id,
+                               poster_url=POSTER_URL if posters else "",
+                               poster_url_lon=POSTER_URL_LON if posters else "")
+
+    @app.get("/api/movies/<int:item_id>")
+    def movie_detail(item_id: int):
+        try:
+            return jsonify(engine.detail(item_id, user_id=request.args.get("user", type=int),
+                                         k=_k()))
+        except KeyError:
+            return _err(f"không có phim {item_id}", 404)
 
     @app.get("/api/health")
     def health():

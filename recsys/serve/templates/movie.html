@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ m.title if m else 'Không có phim' }} · Gợi ý phim</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/oswald-vietnamese.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+</head>
+<body>
+{%- macro cover(x, url, size='', alt='') -%}
+<div class="poster {{ size }}"><span class="initial" aria-hidden="true">{{ (x.title or '?')[0] }}</span>
+  {%- if url and x.poster %}<img src="{{ url ~ x.poster }}" alt="{{ alt }}" loading="lazy" onerror="this.remove()">{% endif -%}
+</div>
+{%- endmacro -%}
+{%- macro sub(x) -%}
+{{ [x.year, (x.genres or [])|join(', ')]|select|join(' · ') }}
+{%- endmacro -%}
+<header class="nav">
+  <a class="logo" href="/">Phim <em>gợi ý</em></a>
+  <nav class="nav-links" aria-label="Trang">
+    <a href="/">Gợi ý</a>
+    <a href="/api/movies/{{ item_id }}">API</a>
+  </nav>
+</header>
+
+<main>
+{% if not m %}
+  <div class="wrap" style="padding:72px var(--gut)">
+    <div class="empty big">
+      <h1 class="h2">Không tìm thấy</h1>
+      <p>Không có phim mã {{ item_id }} trong danh mục.</p>
+      <p style="margin-top:18px"><a class="link-u" href="/">Về trang gợi ý</a></p>
+    </div>
+  </div>
+{% else %}
+  <section class="hero">
+    <div class="wrap movie-grid">
+      <div class="frame movie-poster fade-in" style="--i:0">{{ cover(m, poster_url_lon, 'lg', 'Ảnh bìa ' ~ m.title) }}</div>
+
+      <div class="movie-info">
+        <p class="kicker mute mask"><span style="--i:0">{{ sub(m) or 'Phim' }}</span></p>
+        <h1 class="display movie-title">{{ m.title }}</h1>
+        {% if m.overview %}<p class="lede">{{ m.overview }}</p>{% endif %}
+
+        <dl class="facts">
+          <dt>Đạo diễn</dt>
+          <dd>{{ m.directors|join(', ') if m.directors else 'Chưa có dữ liệu' }}</dd>
+          <dt>Diễn viên</dt>
+          <dd>{{ m.cast|join(', ') if m.cast else 'Chưa có dữ liệu' }}</dd>
+          {% if m.keywords %}
+          <dt>Từ khóa</dt>
+          <dd class="badges">{% for k in m.keywords[:12] %}<span class="badge">{{ k }}</span>{% endfor %}</dd>
+          {% endif %}
+          <dt>Tên gốc</dt>
+          <dd>{{ m.title_full }}</dd>
+        </dl>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="v">{{ m.n_danh_gia }}</div>
+            <div class="k">lượt đánh giá trên MovieLens</div>
+          </div>
+          <div class="stat">
+            {% if m.diem_tb is not none %}<div class="v">{{ '%.1f'|format(m.diem_tb) }}<small>/ 5</small></div>
+            {% else %}<div class="v none">Chưa ai chấm</div>{% endif %}
+            <div class="k">điểm trung bình MovieLens</div>
+          </div>
+          <div class="stat">
+            {% if m.tmdb_vote is not none %}<div class="v">{{ '%.1f'|format(m.tmdb_vote) }}<small>/ 10</small></div>
+            {% else %}<div class="v none">Chưa có</div>{% endif %}
+            <div class="k">điểm TMDB</div>
+          </div>
+        </div>
+
+        <div class="for-you" id="forYou">
+          <p class="kicker" style="margin-bottom:10px">Với bạn</p>
+          <div id="forYouBody">
+            <p class="prose">Mở trang <a class="link-u" href="/">Gợi ý</a> và chọn người dùng để chấm phim này.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap movie-sim">
+    <div class="sec-head">
+      <h2 class="h2">Phim tương tự</h2>
+      <span class="kicker mute">
+        {%- if m.tuong_tu.theo == 'nguoi_xem' %}Người xem phim này cũng xem
+        {%- elif m.tuong_tu.theo == 'noi_dung' %}Giống về nội dung · phim chưa ai xem
+        {%- endif %}</span>
+    </div>
+    <div class="grid">
+      {% for x in m.tuong_tu['items'] %}
+      <article class="card">
+        <a class="frame" href="/phim/{{ x.item_id }}" tabindex="-1" aria-hidden="true">{{ cover(x, poster_url) }}</a>
+        <div class="card-top"><span class="card-rank">{{ '%02d'|format(loop.index) }}</span>
+          <a class="card-title" href="/phim/{{ x.item_id }}">{{ x.title }}</a></div>
+        <p class="card-sub">{{ sub(x) }}</p>
+        <p class="card-meta">độ giống {{ '%.2f'|format(x.do_giong) }} · {{ x.views }} lượt xem</p>
+      </article>
+      {% else %}
+      <p class="empty" style="grid-column:1/-1">Không có phim tương tự: phim này chưa ai xem và không chung đặc trưng nội dung với phim nào.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Đồ án IT4613. Lượt đánh giá và điểm trung bình tính trên dữ liệu lúc huấn luyện.</span>
+    <span>Ảnh bìa và metadata: TMDB.{% if m and m.tmdb_id %} <a class="link-u" href="https://www.themoviedb.org/movie/{{ m.tmdb_id }}" rel="noopener" target="_blank">Xem trên TMDB</a>{% endif %}</span>
+  </div>
+</footer>
+
+{% if m %}
+<script>
+{
+  const ID = {{ item_id|tojson }};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const stars = () => '<div class="stars" role="group" aria-label="Chấm điểm">' + [1,2,3,4,5].map(s =>
+      `<button data-rate="${s}" title="Đã xem, ${s} sao">${s}★</button>`).join('') + '</div>';
+  let uid = null;
+  try { uid = localStorage.getItem('uid'); } catch (e) {}
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /** Khoi "Voi ban": diem da cham, hoac vi sao he goi y phim nay cho user dang chon. */
+  async function loadForYou() {
+    if (!uid) return;
+    let d;
+    try {
+      const r = await fetch(`/api/movies/${ID}?user=${encodeURIComponent(uid)}&k=1`);
+      if (!r.ok) return;
+      d = await r.json();
+    } catch (e) { return; }
+    const b = d.cho_ban;
+    if (!b) return;  // ma user cu khong con: giu loi nhac mac dinh
+    let html = `<p class="card-meta" style="margin:0 0 8px">Người dùng #${esc(b.user_id)}</p>`;
+    if (b.da_cham !== null) {
+      html += `<p class="lede">Bạn đã chấm phim này <b>${esc(b.da_cham)}★</b>.</p>` +
+              `<p class="label" style="margin-top:14px">Chấm lại</p>`;
+    } else {
+      html += b.giai_thich
+        ? `<p class="badges"><span class="badge">${esc(b.nhan_nhanh)}</span></p><p class="card-why">${esc(b.giai_thich)}</p>`
+        : '<p class="prose">Hệ chưa có căn cứ để gợi ý phim này cho bạn.</p>';
+      html += '<p class="label" style="margin-top:14px">Đã xem? Chấm điểm</p>';
+    }
+    $('forYouBody').innerHTML = html + stars();
+  }
+
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-rate]');
+    if (!btn || !uid) return;
+    const s = Number(btn.dataset.rate);
+    try {
+      const r = await fetch(`/api/users/${encodeURIComponent(uid)}/ratings`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ratings: [{item_id: ID, rating: s}]})});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.loi || r.statusText);
+      toast(`Đã ghi ${s}★`);
+      loadForYou();
+    } catch (err) { toast(err.message); }
+  });
+
+  loadForYou();
+}
+</script>
+{% endif %}
+</body>
+</html>
