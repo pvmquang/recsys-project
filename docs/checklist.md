@@ -192,3 +192,25 @@ một lần, rồi chạy lại toàn bộ.
     API JSON và trang web. Số liệu: [so-lieu-serve.md](so-lieu-serve.md).
 - [ ] **4.2 Cả nhóm thống nhất trọng tâm sản phẩm trong báo cáo và slide** · @...
   - Slide hiện trình bày so sánh B0-B8. Cần thêm phần sản phẩm: ba tình huống, fold-in, API.
+  - Ngày 20/12/2026 đã chốt hướng: đồ án là xây hệ gợi ý phim demo, so sánh chỉ là căn cứ chọn
+    kỹ thuật. Còn chờ cả nhóm đồng ý và làm 4.3-4.6.
+
+## Đợt 5 — Chuyển trọng tâm sang hệ gợi ý demo
+
+Yêu cầu đồ án là xây hệ gợi ý phim và các kỹ thuật dùng để xây nó, không phải so sánh kỹ thuật.
+Không đổi số liệu nào, chỉ sắp xếp lại cách trình bày.
+
+- [x] **4.3 README mở đầu bằng hệ gợi ý demo** · @...
+  - Kết quả: README đi theo thứ tự chạy demo, sáu chức năng, kiến trúc, năm kỹ thuật trong hệ kèm
+    căn cứ, bốn kỹ thuật không dùng, API, đánh giá. Các mục B1-B8 chuyển nguyên văn sang
+    [so-sanh-ky-thuat.md](so-sanh-ky-thuat.md).
+- [x] **4.4 Báo cáo `docs/bao-cao/main.tex` sắp lại chương theo hệ gợi ý** · @...
+  - Thứ tự: bài toán, dữ liệu, kiến trúc hệ, các kỹ thuật trong hệ, sản phẩm, đánh giá rút gọn
+    thành căn cứ chọn kỹ thuật, kết luận. UserKNN, ALS, luật kết hợp, LightGCN chỉ còn lý do không dùng.
+  - Kết quả: 7 chương và phụ lục A. Ba câu hỏi nghiên cứu đổi thành ba câu hỏi thiết kế Q1-Q3. Thêm
+    bảng năm kỹ thuật trong hệ, bảng giao diện, bảng bốn kỹ thuật không dùng. Mọi bảng số giữ nguyên
+    văn. Chưa biên dịch thử vì máy chưa có LaTeX.
+- [ ] **4.5 Slide trình bày hệ demo trước, bảng so sánh sau** · @...
+  - Demo trực tiếp `python -m recsys.serve`: ba tình huống, chấm phim, phim tương tự.
+- [ ] **4.6 Thêm tính năng cho demo** · @...
+  - Chưa chốt tính năng nào.
