@@ -239,14 +239,15 @@ Lai ghép~\cite{burke2002hybrid} & Kết hợp & Có & Phải chọn cách ghép
 \end{tabularx}
 \end{table}
 
-Hệ demo cần có sáu chức năng:
+Hệ demo cần có bảy chức năng:
 \begin{enumerate}[label=(\roman*)]
 \item gợi ý cho người dùng đã có lịch sử;
 \item gợi ý cho người dùng chưa chấm phim nào;
 \item cập nhật gợi ý ngay khi người dùng chấm thêm phim, không huấn luyện lại;
 \item đưa được phim chưa ai đánh giá lên danh sách;
 \item giải thích lý do của từng gợi ý;
-\item tìm phim tương tự một phim cho trước.
+\item tìm phim tương tự một phim cho trước;
+\item xem chi tiết một phim: ảnh bìa, đạo diễn, diễn viên, và lý do hệ gợi ý phim đó cho người đang xem.
 \end{enumerate}
 
 Việc xây hệ dẫn tới ba câu hỏi thiết kế:
@@ -614,7 +615,7 @@ Sản phẩm chạy bằng lệnh \texttt{python -m recsys.serve} và mở ở c
 \begin{table}[H]
 \centering
 \small
-\caption{Sáu chức năng của hệ trên trang web}
+\caption{Bảy chức năng của hệ trên trang web}
 \label{tab:giaodien}
 \begin{tabularx}{\textwidth}{lY}
 \toprule
@@ -625,7 +626,8 @@ Gợi ý cho người mới & Nút ``Tạo người dùng mới''. Gợi ý đ�
 Cập nhật khi chấm thêm phim & Ô ``Chấm phim đã xem'' và nút sao trên thẻ gợi ý. Phim vừa chấm biến khỏi lưới\\
 Đưa phim chưa ai đánh giá lên & Thẻ phim ghi nhánh ``nội dung (phim mới)''\\
 Giải thích từng gợi ý & Câu dưới mỗi thẻ. Đầu trang ghi tình huống và lý do chọn kỹ thuật\\
-Tìm phim tương tự & Bấm tên phim, ngăn bên phải hiện 10 phim tương tự kèm độ giống\\
+Tìm phim tương tự & Nút ``phim tương tự'' trên thẻ, ngăn bên phải hiện 10 phim tương tự kèm độ giống\\
+Xem chi tiết một phim & Bấm tên phim, mở trang riêng: ảnh bìa, đạo diễn, diễn viên, tóm tắt, số đánh giá, phim tương tự, điểm đã chấm hoặc lý do hệ gợi ý phim này\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -652,6 +654,7 @@ API nhận và trả JSON. Thân yêu cầu chấm phim có dạng \texttt{\{"ra
 \texttt{GET /api/users/<id>/history} & Đánh giá của người dùng\\
 \texttt{POST /api/recommend} & Gợi ý cho khách, không ghi lại gì\\
 \texttt{GET /api/movies/<id>/similar} & Phim tương tự\\
+\texttt{GET /api/movies/<id>?user=} & Chi tiết phim; có \texttt{user} thì thêm điểm đã chấm hoặc câu giải thích\\
 \texttt{GET /api/movies/search?q=} & Tìm phim theo tên\\
 \texttt{GET /api/health} & Lần huấn luyện, số đánh giá, ngưỡng $N_{\mathrm{it}}$\\
 \bottomrule
@@ -727,7 +730,7 @@ Demo có bốn trang:
 \end{figure}
 
 \section*{Kết chương}
-Sản phẩm demo có đủ sáu chức năng đặt ra ở Chương 1, dùng được qua trang web và API JSON. Người dùng mới được phục vụ bằng fold-in trong 8 đến 46 ms. Đánh giá mới được ghi lại để gộp vào lần huấn luyện sau. Web demo đối chiếu mô hình tách riêng, chỉ dùng để đánh giá.
+Sản phẩm demo có đủ bảy chức năng đặt ra ở Chương 1, dùng được qua trang web và API JSON. Người dùng mới được phục vụ bằng fold-in trong 8 đến 46 ms. Đánh giá mới được ghi lại để gộp vào lần huấn luyện sau. Web demo đối chiếu mô hình tách riêng, chỉ dùng để đánh giá.
 
 % ================================================================ CHƯƠNG 6
 \chapter{Đánh giá và căn cứ chọn kỹ thuật}
@@ -1286,7 +1289,7 @@ ItemKNN $-$ UserKNN, AUC & \am0,018, có ý nghĩa & +0,003, nhiễu\\
 
 \section{Kết quả đạt được}
 
-Đồ án đã xây xong hệ gợi ý phim demo với đủ sáu chức năng đặt ra ở Mục~\ref{sec:muctieu}. Bảng~\ref{tab:datduoc} tóm tắt câu trả lời cho ba câu hỏi thiết kế và những gì còn bỏ ngỏ.
+Đồ án đã xây xong hệ gợi ý phim demo với đủ bảy chức năng đặt ra ở Mục~\ref{sec:muctieu}. Bảng~\ref{tab:datduoc} tóm tắt câu trả lời cho ba câu hỏi thiết kế và những gì còn bỏ ngỏ.
 
 \begin{table}[H]
 \centering

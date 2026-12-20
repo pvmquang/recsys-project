@@ -181,14 +181,28 @@ Mỗi lần chấm, phim vừa chấm biến khỏi lưới gợi ý và xuất 
 Chấm thêm cho user có sẵn (ví dụ user 1) thì nhãn chuyển từ "vector đã huấn luyện" sang "fold-in":
 sản phẩm tính lại vector của user đó mà không huấn luyện lại mô hình.
 
-### 5.3 Phim tương tự
+### 5.3 Phim tương tự và trang chi tiết phim
 
-Bấm tên một phim trên thẻ gợi ý. Ngăn bên phải trượt ra với 10 phim tương tự và độ giống. Tiêu đề
-nhỏ ghi "Người xem phim này cũng xem" khi lấy từ ItemKNN. Bấm tên phim trong ngăn để đi tiếp, bấm
-✕, bấm ra ngoài hoặc Esc để đóng.
+Bấm "phim tương tự" dưới một thẻ gợi ý. Ngăn bên phải trượt ra với 10 phim tương tự và độ giống.
+Tiêu đề nhỏ ghi "Người xem phim này cũng xem" khi lấy từ ItemKNN. Bấm ✕, bấm ra ngoài hoặc Esc để
+đóng.
 
-Phim chưa ai đánh giá thì lấy phim giống về nội dung. Trong dữ liệu có 18 phim như vậy, ví dụ
-6849 "Scrooge (1970)". Thử bằng API ở mục 6.
+Bấm tên phim trên thẻ, trong ngăn, trong lịch sử hoặc kết quả tìm để mở trang chi tiết
+`/phim/<id>`. Ví dụ http://127.0.0.1:8000/phim/2571 cần thấy:
+
+- ảnh bìa The Matrix, năm 1999, thể loại và tóm tắt tiếng Anh từ TMDB;
+- đạo diễn Lana Wachowski, Lilly Wachowski; diễn viên Keanu Reeves, Laurence Fishburne và 3 người
+  khác;
+- 280 lượt đánh giá, điểm trung bình 4.2/5 trên MovieLens, điểm TMDB 8.3/10;
+- khối "Với bạn": user 1 đã chấm phim này 5★, kèm nút sao để chấm lại;
+- 10 phim tương tự, đầu tiên là Fight Club.
+
+Mở một phim user đang chọn chưa chấm, ví dụ /phim/318 với user 1. Khối "Với bạn" ghi nhánh
+"BPR trộn nội dung" và câu "Giống các phim bạn đã xem: Forrest Gump (1994), ...". Chấm ở đây
+thì đánh giá được ghi như khi chấm trên trang chính.
+
+Phim chưa ai đánh giá thì phim tương tự lấy theo nội dung. Trong dữ liệu có 18 phim như vậy, ví dụ
+/phim/6849 "Scrooge (1970)": trang ghi "Giống về nội dung" và "Chưa ai chấm".
 
 ### 5.4 Nhớ user và lưu đánh giá
 
@@ -213,13 +227,15 @@ Invoke-RestMethod "$api/users/1/recommendations?k=3" | ConvertTo-Json -Depth 5
 Invoke-RestMethod "$api/users/1/history" | ConvertTo-Json -Depth 5
 Invoke-RestMethod "$api/movies/2571/similar?k=3" | ConvertTo-Json -Depth 5
 Invoke-RestMethod "$api/movies/6849/similar?k=3" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "$api/movies/318?user=1&k=3" | ConvertTo-Json -Depth 5
 ```
 
 `ConvertTo-Json -Depth 5` in lại kết quả dạng JSON. Thiếu nó thì PowerShell rút gọn các mảng lồng
 nhau thành `{...}`.
 
 Cần thấy: `n_ratings` là 100836 cộng số đánh giá đã ghi. Phim 2571 trả `"theo": "nguoi_xem"`, gần
-nhất là Fight Club. Phim 6849 trả `"theo": "noi_dung"`.
+nhất là Fight Club. Phim 6849 trả `"theo": "noi_dung"`. Phim 318 trả đạo diễn Frank Darabont
+và `cho_ban` của user 1: `da_cham` rỗng, `nhanh` là `tron`, kèm câu giải thích.
 
 Các lệnh POST nhận body `{"ratings": [{"item_id": ..., "rating": ...}]}`. Thiếu `rating` thì tính 5.
 

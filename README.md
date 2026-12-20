@@ -38,7 +38,7 @@ GitHub Actions chạy `pytest` trên Ubuntu và Windows mỗi lần push lên `m
 
 ## Hệ gợi ý làm được gì
 
-Hệ có sáu chức năng, dùng được trên trang web hoặc qua API JSON.
+Hệ có bảy chức năng, dùng được trên trang web hoặc qua API JSON.
 
 | Chức năng | Trên trang web | API |
 |---|---|---|
@@ -47,7 +47,8 @@ Hệ có sáu chức năng, dùng được trên trang web hoặc qua API JSON.
 | Cập nhật gợi ý ngay khi chấm thêm phim, không huấn luyện lại | nút sao trên thẻ phim, ô "Chấm phim đã xem" | `POST /api/users/<id>/ratings` |
 | Đưa phim chưa ai đánh giá vào danh sách | thẻ phim có nhánh "nội dung (phim mới)" | trường `phim_moi` |
 | Giải thích từng gợi ý | câu dưới mỗi thẻ phim | trường `giai_thich` |
-| Tìm phim tương tự | bấm tên phim, ngăn bên phải trượt ra | `GET /api/movies/<id>/similar` |
+| Tìm phim tương tự | nút "phim tương tự" trên thẻ, ngăn bên phải trượt ra | `GET /api/movies/<id>/similar` |
+| Xem chi tiết một phim | bấm tên phim, mở trang `/phim/<id>`: ảnh bìa, đạo diễn, diễn viên, phim tương tự | `GET /api/movies/<id>?user=` |
 
 Mỗi lần gợi ý, trang ghi rõ người dùng thuộc tình huống nào và vì sao hệ chọn kỹ thuật đó.
 Đánh giá mới ghi vào `data/serve/danh_gia_moi.jsonl`. Lần khởi động sau, hệ gộp chúng vào dữ
@@ -189,6 +190,7 @@ thì tính 5.
 | `GET /api/users/<id>/history` | đánh giá của người dùng |
 | `POST /api/recommend` | gợi ý cho khách, không ghi lại gì |
 | `GET /api/movies/<id>/similar` | phim tương tự |
+| `GET /api/movies/<id>?user=1&k=10` | chi tiết phim: metadata TMDB, số đánh giá, phim tương tự; có `user` thì thêm điểm đã chấm hoặc câu giải thích |
 | `GET /api/movies/search?q=` | tìm phim theo tên |
 | `GET /api/health` | lần huấn luyện, số đánh giá, ngưỡng |
 

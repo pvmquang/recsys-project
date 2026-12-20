@@ -212,5 +212,9 @@ Không đổi số liệu nào, chỉ sắp xếp lại cách trình bày.
     văn. Chưa biên dịch thử vì máy chưa có LaTeX.
 - [ ] **4.5 Slide trình bày hệ demo trước, bảng so sánh sau** · @...
   - Demo trực tiếp `python -m recsys.serve`: ba tình huống, chấm phim, phim tương tự.
-- [ ] **4.6 Thêm tính năng cho demo** · @...
-  - Chưa chốt tính năng nào.
+- [x] **4.6 Thêm tính năng cho demo** · @...
+  - Trang chi tiết phim `/phim/<id>`: ảnh bìa, đạo diễn, diễn viên, tóm tắt, phim tương tự.
+  - Kết quả: `Engine.detail()` và route `/phim/<id>`, `GET /api/movies/<id>?user=` trong
+    `recsys/serve/`, template `movie.html`. Khối "Với bạn" ghi điểm đã chấm hoặc nhánh và câu
+    giải thích của Policy. Thêm 8 test, tổng 326 test qua. Phim 2571: 2 đạo diễn, 280 đánh giá,
+    trung bình 4.19, phim tương tự đầu là Fight Club.
