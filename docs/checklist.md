@@ -147,14 +147,18 @@ một lần, rồi chạy lại toàn bộ.
     so sánh AUC là nhiễu. AUC phụ thuộc tỉ lệ phim đúng bị `-inf` (ItemKNN 23%, UserKNN
     18,7%) nhiều hơn chất lượng xếp hạng.
 
-- [ ] **2.6 Ghi vào báo cáo: 23/610 item test không có trong train** · @... · *RV*
+- [x] **2.6 Ghi vào báo cáo: 23/610 item test không có trong train** · @... · *RV*
   - Không mô hình lọc cộng tác nào đoán được → recall có trần ~96%.
   - Đã đo ở `scripts/exp_content.py` (mục 2): B0, B1, B4 trúng top-10 cho 0/23 user, B5 trúng
     5/23 khi lấy mẫu, 1/23 trên toàn danh mục. Còn việc viết vào báo cáo.
+  - Kết quả: `docs/bao-cao/main.tex` mục 2.4 (trần ~96%) và mục 5.7 (B0-B4 0/23, B5 5/23 và 1/23,
+    B7 7/23 và 2/23).
 
-- [ ] **2.7 Ghi vào báo cáo: rò rỉ giữa các user** · @... · *FB#3b + RV*
+- [x] **2.7 Ghi vào báo cáo: rò rỉ giữa các user** · @... · *FB#3b + RV*
   - Leave-one-out theo từng user vẫn để train chứa tương lai của user khác
     (Ji et al., 2020). Phương án mạnh hơn: cắt theo một mốc thời gian chung.
+  - Kết quả: `docs/bao-cao/main.tex` mục 4.1 và hạn chế (ii) ở mục 7.2, trích Ji et al. (ACM TOIS
+    2023, bản tạp chí của bài 2020).
 
 - [x] **2.8 Đo cold-start thật** · @... · *FB#1*
   - Cắt lịch sử train của một phần user xuống 1, 3, 5 tương tác rồi đo lại.

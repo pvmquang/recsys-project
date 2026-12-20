@@ -54,6 +54,9 @@ def create_app(engine: Engine, posters: bool = True) -> Flask:
     app = Flask(__name__, static_folder=STATIC_DIR)
     app.config["ENGINE"] = engine
     app.json.ensure_ascii = False
+    # Khai charset ro rang: thieu charset, Invoke-RestMethod cua PowerShell 5.1 doc
+    # body theo ISO-8859-1 va chu tieng Viet thanh "Giá»ng" thay vi "Giống".
+    app.json.mimetype = "application/json; charset=utf-8"
 
     def _k() -> int:
         k = request.args.get("k", default=10, type=int)
