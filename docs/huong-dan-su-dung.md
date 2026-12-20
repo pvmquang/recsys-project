@@ -193,13 +193,16 @@ Bấm tên phim trên thẻ, trong ngăn, trong lịch sử hoặc kết quả t
 - ảnh bìa The Matrix, năm 1999, thể loại và tóm tắt tiếng Anh từ TMDB;
 - đạo diễn Lana Wachowski, Lilly Wachowski; diễn viên Keanu Reeves, Laurence Fishburne và 3 người
   khác;
-- 280 lượt đánh giá, điểm trung bình 4.2/5 trên MovieLens, điểm TMDB 8.3/10;
+- 278 lượt đánh giá, điểm trung bình 4.2/5 trên MovieLens, điểm TMDB 8.3/10;
 - khối "Với bạn": user 1 đã chấm phim này 5★, kèm nút sao để chấm lại;
 - 10 phim tương tự, đầu tiên là Fight Club.
 
 Mở một phim user đang chọn chưa chấm, ví dụ /phim/318 với user 1. Khối "Với bạn" ghi nhánh
-"BPR trộn nội dung" và câu "Giống các phim bạn đã xem: Forrest Gump (1994), ...". Chấm ở đây
-thì đánh giá được ghi như khi chấm trên trang chính.
+"BPR trộn nội dung" và câu "Giống các phim bạn đã xem: Pulp Fiction (1994), Seven (a.k.a. Se7en)
+(1995), Schindler's List (1993)". Chấm ở đây thì đánh giá được ghi như khi chấm trên trang chính.
+
+Các số trên đúng với máy mới cài, chưa có đánh giá nào trong `data/serve/danh_gia_moi.jsonl`.
+Đánh giá đã ghi được gộp vào lần huấn luyện sau, nên số lượt đánh giá và câu giải thích có thể đổi.
 
 Phim chưa ai đánh giá thì phim tương tự lấy theo nội dung. Trong dữ liệu có 18 phim như vậy, ví dụ
 /phim/6849 "Scrooge (1970)": trang ghi "Giống về nội dung" và "Chưa ai chấm".

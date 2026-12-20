@@ -216,5 +216,5 @@ Không đổi số liệu nào, chỉ sắp xếp lại cách trình bày.
   - Trang chi tiết phim `/phim/<id>`: ảnh bìa, đạo diễn, diễn viên, tóm tắt, phim tương tự.
   - Kết quả: `Engine.detail()` và route `/phim/<id>`, `GET /api/movies/<id>?user=` trong
     `recsys/serve/`, template `movie.html`. Khối "Với bạn" ghi điểm đã chấm hoặc nhánh và câu
-    giải thích của Policy. Thêm 8 test, tổng 326 test qua. Phim 2571: 2 đạo diễn, 280 đánh giá,
-    trung bình 4.19, phim tương tự đầu là Fight Club.
+    giải thích của Policy. Thêm 8 test, tổng 326 test qua. Phim 2571: 2 đạo diễn, 278 đánh giá,
+    trung bình 4.19, phim tương tự đầu là Fight Club. Render được trang của cả 9742 phim, trung vị 0,9 ms.
