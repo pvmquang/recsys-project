@@ -4,16 +4,23 @@ Tài liệu này đi qua mọi chức năng của dự án theo thứ tự: cài
 và API. Mỗi bước ghi lệnh cần chạy và kết quả cần thấy. Các kết quả mẫu đo ngày 08/12/2026 trên
 `ml-latest-small`, seed 42.
 
-Lệnh viết cho Git Bash trên Windows, gọi Python bằng `.venv/Scripts/python`. Dùng PowerShell thì
-đổi `/` thành `\` trong đường dẫn tới Python.
+Lệnh viết cho Windows PowerShell, chạy từ thư mục gốc của dự án, gọi Python bằng
+`.venv\Scripts\python`. Mỗi lần mở terminal mới, chạy lệnh sau trước để script in đúng tiếng Việt:
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+```
+
+Biến này giữ đến khi đóng terminal. Dùng Git Bash thì đổi `\` thành `/` trong đường dẫn và đặt
+`PYTHONIOENCODING=utf-8` ngay trước lệnh Python.
 
 ## 1. Cài đặt và chạy test
 
-```bash
+```powershell
 python -m venv .venv
-.venv/Scripts/pip install -r requirements-lock.txt
-.venv/Scripts/pip install -e . --no-deps
-.venv/Scripts/python -m pytest -q
+.venv\Scripts\pip install -r requirements-lock.txt
+.venv\Scripts\pip install -e . --no-deps
+.venv\Scripts\python -m pytest -q
 ```
 
 Cần thấy: `318 passed`, mất vài giây, không gọi mạng. Test dùng dữ liệu đồ chơi, nên test qua
@@ -26,10 +33,10 @@ MovieLens tự tải về `data/raw/` ở lần đầu chạy bất kỳ script 
 Metadata TMDB (diễn viên, đạo diễn, từ khóa, ảnh bìa) là tùy chọn. Không có TMDB thì B5 và B7
 chỉ dùng thể loại của MovieLens, và trang web không có ảnh bìa.
 
-```bash
-cp .env.example .env                          # rồi điền TMDB_API_KEY vào .env
-.venv/Scripts/python scripts/fetch_tmdb.py --report   # xem cache đang phủ bao nhiêu phim
-.venv/Scripts/python scripts/fetch_tmdb.py            # tải hết, khoảng 40 phút, nối tiếp được
+```powershell
+Copy-Item .env.example .env                           # rồi điền TMDB_API_KEY vào .env
+.venv\Scripts\python scripts\fetch_tmdb.py --report   # xem cache đang phủ bao nhiêu phim
+.venv\Scripts\python scripts\fetch_tmdb.py            # tải hết, khoảng 40 phút, nối tiếp được
 ```
 
 Ảnh bìa tải trực tiếp từ máy chủ ảnh của TMDB khi mở trang, nên cần mạng. Không có mạng thì
@@ -37,10 +44,10 @@ thêm `--no-posters` khi chạy web demo hoặc sản phẩm.
 
 ## 3. Đo bảng so sánh B0-B8
 
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python scripts/run_eval.py
-PYTHONIOENCODING=utf-8 .venv/Scripts/python scripts/run_eval.py --full-catalog
-PYTHONIOENCODING=utf-8 .venv/Scripts/python scripts/run_eval.py --out reports/bang.csv
+```powershell
+.venv\Scripts\python scripts\run_eval.py
+.venv\Scripts\python scripts\run_eval.py --full-catalog
+.venv\Scripts\python scripts\run_eval.py --out reports\bang.csv
 ```
 
 Lệnh đầu xếp hạng 1 phim đúng giữa 99 phim âm lấy mẫu. Lệnh thứ hai xếp phim đúng giữa mọi phim
@@ -56,8 +63,8 @@ Lệnh này huấn luyện lại cả 10 mô hình. Chưa đo thời gian chạy
 
 Số cho slide, kèm CI 95%:
 
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python scripts/so_lieu_slide.py
+```powershell
+.venv\Scripts\python scripts\so_lieu_slide.py
 ```
 
 So với [so-lieu-slide.md](so-lieu-slide.md). Các cột số phải trùng.
@@ -67,8 +74,8 @@ So với [so-lieu-slide.md](so-lieu-slide.md). Các cột số phải trùng.
 Web demo giấu phim cuối cùng của mỗi user khỏi dữ liệu huấn luyện. Nhờ vậy ta thấy được từng mô
 hình có gợi ý trúng phim người đó thực sự xem tiếp hay không.
 
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python -m recsys.web
+```powershell
+.venv\Scripts\python -m recsys.web
 ```
 
 Lần đầu huấn luyện 9 mô hình, khoảng 16 phút. Lần sau nạp cache trong khoảng 8 giây. Sửa file
@@ -143,8 +150,8 @@ chọn mô hình theo số phim user đã chấm. Đánh giá mới được ghi
 | 1 đến 10 | Ít lịch sử | BPR thuần |
 | hơn 10 | Đủ lịch sử | B7 lai ghép |
 
-```bash
-PYTHONIOENCODING=utf-8 .venv/Scripts/python -m recsys.serve
+```powershell
+.venv\Scripts\python -m recsys.serve
 ```
 
 Lần đầu huấn luyện khoảng 35 giây, lần sau nạp cache. Mở http://127.0.0.1:8000.
@@ -194,39 +201,45 @@ chưa chấm phim nào không được ghi, nên sẽ mất sau khi khởi độ
 
 ## 6. API JSON
 
-Mở trực tiếp các đường dẫn GET trên trình duyệt, hoặc dùng `curl` trong Git Bash khi server
-sản phẩm đang chạy.
+Mở trực tiếp các đường dẫn GET trên trình duyệt, hoặc dùng `Invoke-RestMethod` trong một cửa sổ
+PowerShell thứ hai khi server sản phẩm đang chạy. Trong PowerShell 5.1, `curl` là tên tắt của
+`Invoke-WebRequest`, không phải curl thật. Muốn dùng curl thật thì gõ `curl.exe`.
 
-```bash
-curl -s localhost:8000/api/health
-curl -s "localhost:8000/api/movies/search?q=matrix&k=3"
-curl -s "localhost:8000/api/users/1/recommendations?k=3"
-curl -s localhost:8000/api/users/1/history
-curl -s "localhost:8000/api/movies/2571/similar?k=3"
-curl -s "localhost:8000/api/movies/6849/similar?k=3"
+```powershell
+$api = "http://127.0.0.1:8000/api"
+Invoke-RestMethod "$api/health"
+Invoke-RestMethod "$api/movies/search?q=matrix&k=3" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "$api/users/1/recommendations?k=3" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "$api/users/1/history" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "$api/movies/2571/similar?k=3" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "$api/movies/6849/similar?k=3" | ConvertTo-Json -Depth 5
 ```
+
+`ConvertTo-Json -Depth 5` in lại kết quả dạng JSON. Thiếu nó thì PowerShell rút gọn các mảng lồng
+nhau thành `{...}`.
 
 Cần thấy: `n_ratings` là 100836 cộng số đánh giá đã ghi. Phim 2571 trả `"theo": "nguoi_xem"`, gần
 nhất là Fight Club. Phim 6849 trả `"theo": "noi_dung"`.
 
 Các lệnh POST nhận body `{"ratings": [{"item_id": ..., "rating": ...}]}`. Thiếu `rating` thì tính 5.
 
-```bash
-H='Content-Type: application/json'
-curl -s -X POST localhost:8000/api/users -H "$H" -d '{"ratings": []}'
-curl -s -X POST localhost:8000/api/users/611/ratings -H "$H" -d '{"ratings": [{"item_id": 2571, "rating": 5}]}'
-curl -s -X POST localhost:8000/api/recommend -H "$H" -d '{"ratings": [{"item_id": 2571}]}'
+```powershell
+$json = @{ Method = "Post"; ContentType = "application/json" }
+Invoke-RestMethod "$api/users" @json -Body '{"ratings": []}'
+Invoke-RestMethod "$api/users/611/ratings" @json -Body '{"ratings": [{"item_id": 2571, "rating": 5}]}'
+Invoke-RestMethod "$api/recommend" @json -Body '{"ratings": [{"item_id": 2571}]}'
 ```
 
-Lệnh đầu tạo user, trả mã 201 và `user_id`. Đã tạo user trên trang web thì mã sẽ lớn hơn 611,
-nên thay 611 ở lệnh thứ hai bằng mã vừa nhận. Lệnh thứ hai ghi đánh giá và trả gợi ý mới kèm
-`"da_ghi": 1`. Lệnh thứ ba gợi ý cho khách, không ghi lại gì, `user_id` là -1.
+Dòng đầu gom hai tham số dùng chung vào `$json`, rồi `@json` truyền chúng cho từng lệnh. Lệnh tạo
+user trả `user_id`. Đã tạo user trên trang web thì mã sẽ lớn hơn 611, nên thay 611 ở lệnh sau bằng
+mã vừa nhận. Lệnh ghi đánh giá trả gợi ý mới kèm `da_ghi = 1`. Lệnh cuối gợi ý cho khách, không
+ghi lại gì, `user_id` là -1.
 
-Kiểm tra lỗi:
+Kiểm tra lỗi. Gặp mã lỗi thì PowerShell ném ngoại lệ, nên bắt lại để in mã HTTP:
 
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/api/users/99999/recommendations   # 404
-curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8000/api/users/1/ratings -H "$H" -d '{"ratings": []}'   # 400
+```powershell
+try { Invoke-RestMethod "$api/users/99999/recommendations" } catch { $_.Exception.Response.StatusCode.value__ }        # 404
+try { Invoke-RestMethod "$api/users/1/ratings" @json -Body '{"ratings": []}' } catch { $_.Exception.Response.StatusCode.value__ }  # 400
 ```
 
 ## 7. Thí nghiệm chọn siêu tham số (tùy chọn)
@@ -246,13 +259,14 @@ số liệu tương ứng trong `docs/`. Các script chạy lâu, chỉ cần kh
 | `exp_lightgcn.py` | B8 | 1,5-2 giờ | [so-lieu-b8.md](so-lieu-b8.md) |
 | `exp_policy.py` | B9: chọn `N_IT`, fold-in | khoảng 10 phút | [so-lieu-serve.md](so-lieu-serve.md) |
 
-Chạy bằng `PYTHONIOENCODING=utf-8 .venv/Scripts/python scripts/<tên script>`.
+Chạy bằng `.venv\Scripts\python scripts\<tên script>`, sau khi đã đặt `$env:PYTHONIOENCODING`.
 
 ## 8. Dọn dẹp và sự cố thường gặp
 
 - Xóa user và đánh giá đã thử trên sản phẩm: tắt server, xóa `data/serve/danh_gia_moi.jsonl`, chạy lại.
 - Bỏ cache, huấn luyện lại: thêm `--rebuild` cho `recsys.web` hoặc `recsys.serve`.
 - Cổng 5000 hoặc 8000 đang bận: thêm `--port 5001` hoặc cổng khác.
-- Chữ tiếng Việt trong terminal bị lỗi: đặt `PYTHONIOENCODING=utf-8` trước lệnh.
+- Chữ tiếng Việt trong terminal bị lỗi: chạy `$env:PYTHONIOENCODING = "utf-8"` rồi chạy lại lệnh.
+- PowerShell báo `The term 'PYTHONIOENCODING=utf-8' is not recognized`: lệnh đó viết cho Bash, ví dụ chép từ README. Đặt biến như ở đầu tài liệu rồi bỏ tiền tố `PYTHONIOENCODING=utf-8`.
 - Ảnh bìa không hiện: kiểm tra mạng và cache TMDB, hoặc chạy với `--no-posters`.
 - Web demo lần đầu chạy rất lâu: đó là bước huấn luyện 9 mô hình, khoảng 16 phút. Dùng `--models` để nạp ít mô hình hơn.

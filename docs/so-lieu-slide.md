@@ -44,9 +44,9 @@ UserKNN hơn ItemKNN; với lịch sử đầy đủ ItemKNN tốt nhất.
 Dùng một trong ba ví dụ thật ở mục "Ví dụ câu giải thích thật" cuối file. Ví dụ dễ hiểu nhất
 là User 1 → *Aliens (1986)* vì đã xem *Alien (1979)*, *The Terminator (1984)*, *Star Wars V*.
 
-Câu do code sinh ra đang không dấu (theo quy ước code). Trên slide viết lại có dấu, ví dụ:
+Câu do code sinh ra đã có dấu, chép lên slide được. Chỉ cần sửa tên phim: MovieLens ghi kiểu
+"Terminator, The (1984)", trên slide viết lại thành "The Terminator". Ví dụ:
 *"Vì bạn đã đánh giá 48 phim tương tự (gần nhất: Alien, The Terminator, Star Wars V)"*.
-Tên phim MovieLens ghi kiểu "Terminator, The (1984)", viết lại thành "The Terminator".
 
 ### Slide 11: bảng kết quả (S5)
 
@@ -124,17 +124,17 @@ ml-latest-small · seed 42 · k láng giềng: ItemKNN 80, UserKNN 40 (chọn tr
 ### Ví dụ câu giải thích thật (cho slide 10)
 
 - **User 1** → *Aliens (1986)*
-  - ItemKNN: "Vi ban da danh gia 48 phim tuong tu (gan nhat: Alien (1979), Terminator, The (1984), Star Wars: Episode V - The Empire Strikes Back (1980))"
-  - UserKNN: "19 nguoi co so thich giong ban da danh gia phim nay"
-  - Popularity: "Phim pho bien -- 125 nguoi da danh gia"
+  - ItemKNN: "Vì bạn đã đánh giá 48 phim tương tự (gần nhất: Alien (1979), Terminator, The (1984), Star Wars: Episode V - The Empire Strikes Back (1980))"
+  - UserKNN: "19 người có sở thích giống bạn đã đánh giá phim này"
+  - Popularity: "Phim phổ biến, 125 người đã đánh giá"
 - **User 2** → *Social Network, The (2010)*
-  - ItemKNN: "Vi ban da danh gia 13 phim tuong tu (gan nhat: Inglourious Basterds (2009), Inception (2010), Dark Knight, The (2008))"
-  - UserKNN: "12 nguoi co so thich giong ban da danh gia phim nay"
-  - Popularity: "Phim pho bien -- 54 nguoi da danh gia"
+  - ItemKNN: "Vì bạn đã đánh giá 13 phim tương tự (gần nhất: Inglourious Basterds (2009), Inception (2010), Dark Knight, The (2008))"
+  - UserKNN: "12 người có sở thích giống bạn đã đánh giá phim này"
+  - Popularity: "Phim phổ biến, 54 người đã đánh giá"
 - **User 3** → *RoboCop (1987)*
-  - ItemKNN: "Vi ban da danh gia 5 phim tuong tu (gan nhat: Tron (1982), Highlander (1986), Road Warrior, The (Mad Max 2) (1981))"
-  - UserKNN: "5 nguoi co so thich giong ban da danh gia phim nay"
-  - Popularity: "Phim pho bien -- 70 nguoi da danh gia"
+  - ItemKNN: "Vì bạn đã đánh giá 5 phim tương tự (gần nhất: Tron (1982), Highlander (1986), Road Warrior, The (Mad Max 2) (1981))"
+  - UserKNN: "5 người có sở thích giống bạn đã đánh giá phim này"
+  - Popularity: "Phim phổ biến, 70 người đã đánh giá"
 
 ### Hạn chế của giao thức (cho slide 4 và 8)
 

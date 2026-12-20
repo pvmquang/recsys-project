@@ -23,21 +23,22 @@ Làm trên nhánh riêng, PR vào `main`. `graphify-out/` là output của công
 
 ## Lệnh
 
-```bash
-.venv/Scripts/python -m pytest -q             # toàn bộ test, không gọi mạng, ~2 giây
-.venv/Scripts/python scripts/run_eval.py      # bảng B0-B8, thêm --full-catalog để đo toàn danh mục
-.venv/Scripts/python scripts/so_lieu_slide.py # số cho slide, kèm CI 95%
-.venv/Scripts/python scripts/exp_knn.py       # ba thí nghiệm B1/B2, ~1 phút
-.venv/Scripts/python scripts/exp_giao_thuc.py # toàn danh mục, tách AUC, cold-start, ~3 phút
-.venv/Scripts/python scripts/exp_mf.py        # B3: chọn siêu tham số trên validation, ~15-20 phút
-.venv/Scripts/python scripts/exp_bpr.py       # B4: như trên, thêm thiên lệch phổ biến, ~20-30 phút
-.venv/Scripts/python scripts/exp_content.py   # B5: cần cache TMDB (fetch_tmdb.py), ~15-20 phút
-.venv/Scripts/python scripts/exp_rules.py     # B6: luật kết hợp theo phiên, ~70 phút
-.venv/Scripts/python scripts/exp_hybrid.py    # B7: cần cache TMDB, ~45 phút
-.venv/Scripts/python scripts/exp_lightgcn.py  # B8: LightGCN, numpy thuần, ~1,5-2 giờ
-.venv/Scripts/python scripts/exp_policy.py    # B9: chọn n_it trên validation, fold-in, ~10 phút
-.venv/Scripts/python -m recsys.web            # web demo Flask, lần đầu ~16 phút, sau đó 8 giây
-.venv/Scripts/python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 8000
+```powershell
+$env:PYTHONIOENCODING = "utf-8"               # một lần mỗi phiên, script in tiếng Việt có dấu
+.venv\Scripts\python -m pytest -q             # toàn bộ test, không gọi mạng, ~2 giây
+.venv\Scripts\python scripts\run_eval.py      # bảng B0-B8, thêm --full-catalog để đo toàn danh mục
+.venv\Scripts\python scripts\so_lieu_slide.py # số cho slide, kèm CI 95%
+.venv\Scripts\python scripts\exp_knn.py       # ba thí nghiệm B1/B2, ~1 phút
+.venv\Scripts\python scripts\exp_giao_thuc.py # toàn danh mục, tách AUC, cold-start, ~3 phút
+.venv\Scripts\python scripts\exp_mf.py        # B3: chọn siêu tham số trên validation, ~15-20 phút
+.venv\Scripts\python scripts\exp_bpr.py       # B4: như trên, thêm thiên lệch phổ biến, ~20-30 phút
+.venv\Scripts\python scripts\exp_content.py   # B5: cần cache TMDB (fetch_tmdb.py), ~15-20 phút
+.venv\Scripts\python scripts\exp_rules.py     # B6: luật kết hợp theo phiên, ~70 phút
+.venv\Scripts\python scripts\exp_hybrid.py    # B7: cần cache TMDB, ~45 phút
+.venv\Scripts\python scripts\exp_lightgcn.py  # B8: LightGCN, numpy thuần, ~1,5-2 giờ
+.venv\Scripts\python scripts\exp_policy.py    # B9: chọn n_it trên validation, fold-in, ~10 phút
+.venv\Scripts\python -m recsys.web            # web demo Flask, lần đầu ~16 phút, sau đó 8 giây
+.venv\Scripts\python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 8000
 ```
 
 `recsys/web/` là demo đối chiếu mô hình trên tập test. `recsys/serve/` là sản phẩm: huấn
@@ -47,8 +48,15 @@ Cài mới: `pip install -r requirements-lock.txt` rồi `pip install -e . --no-
 
 ## Môi trường Windows
 
-- Gọi Python bằng `.venv/Scripts/python`, không dùng `python` hệ thống.
-- Script in tiếng Việt có dấu. Khi chuyển hướng output ra file, đặt `PYTHONIOENCODING=utf-8`.
+- Lệnh viết cho Windows PowerShell 5.1, cùng cú pháp với README và `docs/huong-dan-su-dung.md`.
+- Gọi Python bằng `.venv\Scripts\python`, không dùng `python` hệ thống.
+- Script in tiếng Việt có dấu. Đặt `$env:PYTHONIOENCODING = "utf-8"` trước khi chạy script,
+  nhất là khi chuyển hướng output ra file. Tiền tố kiểu Bash `PYTHONIOENCODING=utf-8 lệnh`
+  báo lỗi `is not recognized` trong PowerShell.
+- Ghi file từ PowerShell thì dùng `Set-Content -Encoding utf8` hoặc `-Encoding ascii`. Trong
+  PowerShell 5.1, `>` ghi UTF-16 và git coi file đó là nhị phân.
+- Gọi API của `recsys.serve` bằng `Invoke-RestMethod`. Trong PowerShell 5.1, `curl` là tên tắt
+  của `Invoke-WebRequest`. Cần curl thật thì gõ `curl.exe`.
 - Heredoc trong Bash làm hỏng ký tự ngoài ASCII (dấu tiếng Việt, `—`). File có ký tự đó
   thì ghi bằng công cụ Write hoặc Edit, không ghi bằng heredoc.
 

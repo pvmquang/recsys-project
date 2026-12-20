@@ -6,33 +6,38 @@ giao thức. Phần sản phẩm ở [mục B9](#sản-phẩm-b9-chọn-mô-hìn
 
 ## Chạy thử
 
-```bash
+```powershell
 python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # macOS / Linux
+.venv\Scripts\Activate.ps1             # kích hoạt venv, mỗi lần mở terminal mới
+$env:PYTHONIOENCODING = "utf-8"        # script in đúng tiếng Việt, mỗi lần mở terminal mới
 pip install -r requirements-lock.txt   # đúng phiên bản đã ghim, ba máy như nhau
 pip install -e . --no-deps             # cài gói recsys, script import được từ mọi nơi
 
 pytest -q                       # 318 test, không gọi mạng
-python scripts/run_eval.py      # tự tải MovieLens ở lần chạy đầu
+python scripts\run_eval.py      # tự tải MovieLens ở lần chạy đầu
 python -m recsys.serve          # sản phẩm: API JSON + trang web, cổng 8000
 python -m recsys.web            # web demo đối chiếu mô hình, xem mục "Web demo"
 ```
+
+Lệnh viết cho Windows PowerShell. PowerShell báo "running scripts is disabled" ở bước kích hoạt
+thì chạy một lần `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, rồi kích hoạt lại. Trên
+macOS hoặc Linux, kích hoạt bằng `source .venv/bin/activate` và đổi `\` thành `/` trong đường dẫn.
 
 Kiểm tra từng chức năng theo [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).
 
 Cài bằng `requirements-lock.txt`, **không** bằng `requirements.txt`. File thứ hai
 chỉ ghim gói trực tiếp, còn gói kéo theo (`threadpoolctl`, `joblib`…) vẫn có thể
 lệch giữa ba máy. Thêm thư viện mới thì sửa `requirements.txt`, cài, rồi ghim lại:
-`pip freeze --exclude recsys > requirements-lock.txt`.
+`pip freeze --exclude recsys | Set-Content requirements-lock.txt -Encoding ascii`. Không dùng
+`>`: trong PowerShell 5.1, `>` ghi file theo UTF-16 và git sẽ coi file lock là file nhị phân.
 
 GitHub Actions chạy `pytest` trên Ubuntu và Windows mỗi lần push lên `main` hoặc mở PR
 ([.github/workflows/test.yml](.github/workflows/test.yml)).
 
 ## Kết quả hiện có (ml-latest-small, seed 42)
 
-```bash
-python scripts/so_lieu_slide.py   # mọi số dưới đây, kèm CI 95%
+```powershell
+python scripts\so_lieu_slide.py   # mọi số dưới đây, kèm CI 95%
 ```
 
 | Mô hình | recall@10 | ndcg@10 | MRR | AUC | coverage@10 |
@@ -160,8 +165,8 @@ không có gì trên bảng kết quả nói ra điều đó.
 
 ## Ba thí nghiệm của bậc B1/B2
 
-```bash
-python scripts/exp_knn.py
+```powershell
+python scripts\exp_knn.py
 ```
 
 Mỗi thí nghiệm ghi một file CSV trong `reports/`.
@@ -224,8 +229,8 @@ phim phổ biến. Cùng một đánh đổi, lần thứ ba xuất hiện.
 
 ## Đo thêm: toàn danh mục, AUC, cold-start
 
-```bash
-python scripts/exp_giao_thuc.py   # ~3 phút, ghi reports/exp_2_*.csv
+```powershell
+python scripts\exp_giao_thuc.py   # ~3 phút, ghi reports/exp_2_*.csv
 ```
 
 Checklist 2.4, 2.5, 2.8. Không đổi giao thức chung, chỉ đo thêm. Số đầy đủ kèm CI
@@ -256,8 +261,8 @@ tương tác, UserKNN không có láng giềng nào (Pearson của một rating 
 
 ## Bậc B3: phân rã ma trận
 
-```bash
-python scripts/exp_mf.py   # ~15-20 phút, ghi reports/exp_mf_*.csv
+```powershell
+python scripts\exp_mf.py   # ~15-20 phút, ghi reports/exp_mf_*.csv
 ```
 
 Cài trong [recsys/models/mf.py](recsys/models/mf.py) bằng numpy, huấn luyện bằng ALS. Số
@@ -280,8 +285,8 @@ Cài trong [recsys/models/mf.py](recsys/models/mf.py) bằng numpy, huấn luy�
 
 ## Bậc B4: BPR-MF
 
-```bash
-python scripts/exp_bpr.py   # ~20-30 phút, ghi reports/exp_bpr_*.csv
+```powershell
+python scripts\exp_bpr.py   # ~20-30 phút, ghi reports/exp_bpr_*.csv
 ```
 
 Cài trong [recsys/models/bpr.py](recsys/models/bpr.py) bằng numpy, học bằng SGD theo lô.
@@ -302,9 +307,9 @@ Cùng dạng điểm với MF, nhưng chỉ học thứ tự: phim đã xem ph�
 
 ## Bậc B5: gợi ý theo nội dung
 
-```bash
-python scripts/fetch_tmdb.py      # cần cache TMDB trước, xem phần dưới
-python scripts/exp_content.py     # ~15-20 phút, ghi reports/exp_content_*.csv
+```powershell
+python scripts\fetch_tmdb.py      # cần cache TMDB trước, xem phần dưới
+python scripts\exp_content.py     # ~15-20 phút, ghi reports/exp_content_*.csv
 ```
 
 Cài trong [recsys/models/content.py](recsys/models/content.py). Mỗi phim là một vector TF-IDF
@@ -330,8 +335,8 @@ kết luận: [docs/so-lieu-b5.md](docs/so-lieu-b5.md).
 
 ## Bậc B6: luật kết hợp theo phiên
 
-```bash
-python scripts/exp_rules.py       # ~70 phút, ghi reports/exp_rules_*.csv
+```powershell
+python scripts\exp_rules.py       # ~70 phút, ghi reports/exp_rules_*.csv
 ```
 
 Cài trong [recsys/models/rules.py](recsys/models/rules.py), khai phá bằng `mlxtend`. Phiên là
@@ -354,8 +359,8 @@ nhất. Số đầy đủ kèm CI và kết luận: [docs/so-lieu-b6.md](docs/so
 
 ## Bậc B7: lai ghép
 
-```bash
-python scripts/exp_hybrid.py      # cần cache TMDB, ~45 phút, ghi reports/exp_hybrid_*.csv
+```powershell
+python scripts\exp_hybrid.py      # cần cache TMDB, ~45 phút, ghi reports/exp_hybrid_*.csv
 ```
 
 Cài trong [recsys/models/hybrid.py](recsys/models/hybrid.py), ghép B0, B4, B5 theo ba nhánh. User
@@ -381,8 +386,8 @@ theo số tương tác n. Số đầy đủ kèm CI và kết luận: [docs/so-l
 
 ## Bậc B8: LightGCN
 
-```bash
-python scripts/exp_lightgcn.py    # ~1,5-2 giờ, ghi reports/exp_lightgcn_*.csv
+```powershell
+python scripts\exp_lightgcn.py    # ~1,5-2 giờ, ghi reports/exp_lightgcn_*.csv
 ```
 
 Cài trong [recsys/models/lightgcn.py](recsys/models/lightgcn.py) bằng numpy và scipy, không cần
@@ -405,10 +410,10 @@ truyền. Số đầy đủ kèm CI và kết luận: [docs/so-lieu-b8.md](docs/
 
 ## Sản phẩm (B9): chọn mô hình theo tình huống
 
-```bash
+```powershell
 python -m recsys.serve            # huấn luyện ~20 giây lần đầu, mở http://127.0.0.1:8000
 python -m recsys.serve --rebuild  # bỏ cache, huấn luyện lại
-python scripts/exp_policy.py      # chọn N_IT trên validation, đo fold-in, ~10 phút
+python scripts\exp_policy.py      # chọn N_IT trên validation, đo fold-in, ~10 phút
 ```
 
 Cài trong [recsys/serve/](recsys/serve/). Số đầy đủ kèm CI và kết luận:
@@ -450,7 +455,7 @@ API JSON, body `{"ratings": [{"item_id": 318, "rating": 5}]}`:
 
 ## Web demo
 
-```bash
+```powershell
 python -m recsys.web                       # 9 mô hình, mở http://127.0.0.1:5000
 python -m recsys.web --models b0,b1,b4,b5  # ít mô hình, lần đầu khoảng 1 phút
 python -m recsys.web --no-posters          # không tải ảnh bìa từ TMDB, dùng khi offline
@@ -475,10 +480,10 @@ nằm ở `service.py`.
 
 ## Metadata TMDB
 
-```bash
-python scripts/fetch_tmdb.py --limit 20   # thử nhanh 20 phim trước
-python scripts/fetch_tmdb.py              # tải hết (~40 phút, chạy một lần)
-python scripts/fetch_tmdb.py --report     # xem cache đang phủ được bao nhiêu
+```powershell
+python scripts\fetch_tmdb.py --limit 20   # thử nhanh 20 phim trước
+python scripts\fetch_tmdb.py              # tải hết (~40 phút, chạy một lần)
+python scripts\fetch_tmdb.py --report     # xem cache đang phủ được bao nhiêu
 ```
 
 Cache ghi kiểu JSONL ở `data/cache/tmdb_movies.jsonl`, **nối tiếp được**:
