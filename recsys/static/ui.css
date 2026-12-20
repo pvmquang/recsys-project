@@ -229,6 +229,7 @@ input[type=number] { -moz-appearance: textfield; }
 /* Khung tranh: vien mat dong bang box-shadow, quang den nen chieu tu phia tren
    (DESIGN.md: anh sang chi tu tren, khong vien quanh hai ben hay day khung). */
 .frame { position: relative; isolation: isolate; }
+a.frame { display: block; }
 .frame::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   left: -30%; right: -30%; top: -14%; height: 72%;
@@ -287,6 +288,21 @@ button.card-title:hover, a.card-title:hover { color: var(--chip-on); }
 /* Bang tom tat ben trai: anh lon + tieu de, nhu trang chi tiet ban in. */
 .feature { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 10px; }
 .feature .h3 { margin-bottom: 6px; }
+
+/* Trang chi tiet phim (recsys/serve): anh bia lon ben trai, thong tin ben phai. */
+.movie-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+.movie-poster { padding: 10px; }
+.movie-title { font-size: clamp(40px, 6vw, 88px); margin-bottom: 22px; overflow-wrap: anywhere; }
+.movie-info .lede { margin-bottom: 28px; }
+.facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 24px; margin: 0 0 32px;
+  padding-top: 18px; border-top: 1px solid var(--ink-15); font-size: 15px; line-height: 1.5; }
+.facts dt { font: 400 11px/1.9 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-60); }
+.facts dd { margin: 0; }
+.facts .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.for-you { margin-top: 32px; padding: 20px 22px; border: 1px solid var(--ink-15); max-width: 40em; }
+.for-you .card-why { margin: 8px 0 0; font-size: 15px; }
+.for-you .stars { margin-top: 8px; }
+.movie-sim { padding-top: 44px; padding-bottom: 72px; }
 
 /* Danh sach dong: lich su, ket qua tim. */
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink-15); }
@@ -415,6 +431,10 @@ table.cmp tfoot td .mute { font: italic 400 13px/1.3 var(--serif); }
   .nav-links { gap: 16px; }
   .nav-right .pill { display: none; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .movie-grid { grid-template-columns: minmax(0, 1fr); }
+  .movie-poster { max-width: 220px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .facts dd { margin-bottom: 10px; }
   .headline { font-size: min(21vw, 19vh); white-space: normal; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 32px; }
   .aside { position: static; gap: 32px; }

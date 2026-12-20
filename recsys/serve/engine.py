@@ -130,7 +130,11 @@ class Engine:
         self.log_path = Path(log_path) if log_path is not None else None
         self.info = dict(info or {})
         self.movies = _movie_table(movies)
+        #: item_id -> thong tin TMDB cho trang chi tiet. Tach khoi `movies` de the
+        #: phim tren luoi goi y khong mang theo tom tat va danh sach dien vien.
+        self.details = _detail_table(movies)
         self.n_views = data["item_id"].value_counts().to_dict()
+        self.mean_rating = data.groupby("item_id")["rating"].mean().to_dict()
         self.trained_users = set(int(u) for u in data["user_id"].unique())
         #: user_id -> lich su luc huan luyen, sap theo thoi gian.
         self._hist = {int(u): g for u, g in data.groupby("user_id")}
@@ -201,6 +205,37 @@ class Engine:
         if m is None:
             raise KeyError(item_id)
         return {**m, "views": int(self.n_views.get(int(item_id), 0))}
+
+    def detail(self, item_id: int, user_id: int | None = None, k: int = 10) -> dict:
+        """Trang chi tiet: metadata TMDB, so lieu MovieLens, phim tuong tu.
+
+        user_id: neu la user da biet thi them `cho_ban` = diem user da cham phim nay,
+            hoac (chua cham) nhanh va cau giai thich cua Policy cho cap (user, phim).
+            User la bi bo qua thay vi 404: trinh duyet co the nho ma user cua lan
+            chay truoc, user moi chua cham phim nao mat khi khoi dong lai.
+        Diem trung binh va so danh gia tinh tren du lieu luc huan luyen, giong `views`.
+        """
+        i = int(item_id)
+        out = {**self.movie(i), **self.details.get(i, _CHI_TIET_RONG)}
+        mean = self.mean_rating.get(i)
+        out["n_danh_gia"] = int(self.n_views.get(i, 0))
+        out["diem_tb"] = round(float(mean), 2) if mean is not None else None
+        out["tuong_tu"] = self.similar(i, k=k)
+        out["cho_ban"] = None
+        if user_id is not None and self.has_user(int(user_id)):
+            u = int(user_id)
+            h = self.history(u)
+            rated = h.loc[h["item_id"] == i, "rating"]
+            ban = {"user_id": u, "da_cham": float(rated.iloc[-1]) if len(rated) else None,
+                   "nhanh": None, "nhan_nhanh": "", "giai_thich": ""}
+            if ban["da_cham"] is None:
+                v = self._view(u)
+                nhanh = v.branch(u, i)
+                if nhanh != KHONG:
+                    ban.update(nhanh=nhanh, nhan_nhanh=NHAN_NHANH.get(nhanh, nhanh),
+                               giai_thich=v.explain(u, i))
+            out["cho_ban"] = ban
+        return out
 
     def search(self, query: str, limit: int = 20) -> list[dict]:
         """Phim co ten chua `query`, nhieu nguoi xem truoc."""
@@ -372,6 +407,45 @@ class Engine:
             "n_movies": len(self.movies),
             "n_it": self.policy.n_it,
         }
+
+
+_CHI_TIET_RONG = {"directors": [], "cast": [], "keywords": [], "overview": "",
+                  "tmdb_vote": None, "tmdb_id": None, "has_tmdb": False}
+
+
+def _ds(x) -> list[str]:
+    """Cot danh sach cua tmdb.load_metadata -> list[str]. NaN, None, chuoi rong -> []."""
+    if isinstance(x, (list, tuple, np.ndarray)):
+        return [str(v) for v in x if str(v)]
+    return []
+
+
+def _so(x) -> float | None:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def _detail_table(movies: pd.DataFrame) -> dict[int, dict]:
+    """Thong tin cho trang chi tiet. Bang thieu cot nao (du lieu do choi, chua co cache
+    TMDB) thi cot do lay gia tri rong, khong nem loi."""
+    out: dict[int, dict] = {}
+    cols = set(movies.columns)
+    for row in movies.drop_duplicates("item_id").to_dict("records"):
+        tid = _so(row.get("tmdb_id")) if "tmdb_id" in cols else None
+        overview = row.get("overview") if "overview" in cols else ""
+        out[int(row["item_id"])] = {
+            "directors": _ds(row.get("directors")),
+            "cast": _ds(row.get("cast")),
+            "keywords": _ds(row.get("keywords")),
+            "overview": overview if isinstance(overview, str) else "",
+            "tmdb_vote": _so(row.get("vote_average")) if "vote_average" in cols else None,
+            "tmdb_id": int(tid) if tid is not None else None,
+            "has_tmdb": bool(row.get("has_tmdb", False)),
+        }
+    return out
 
 
 def _movie_table(movies: pd.DataFrame) -> dict[int, dict]:

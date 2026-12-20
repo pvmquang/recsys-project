@@ -43,7 +43,7 @@ Hai dau mut kiem duoc:
 
 MO RONG DANH MUC
 `recommend()` cua hop dong chi duyet `all_items_`, ma fit() gan bang phim CO
-trong train -- nen phim moi khong bao gio len giao dien (README, muc B5). _fit()
+trong train -- nen phim moi khong bao gio len giao dien (docs/so-sanh-ky-thuat.md, muc B5). _fit()
 o day noi them moi phim co dac trung noi dung vao `all_items_`. Khong ghi de
 fit() hay recommend(). He qua: mau so coverage cua B7 la 9.742 phim, cua B0-B5 la
 so phim trong train (9.701 o test). Lech 0,4%, ghi lai de khong so nham.

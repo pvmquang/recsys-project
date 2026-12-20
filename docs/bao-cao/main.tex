@@ -76,8 +76,8 @@
 \vspace{0.2cm}
 {\LARGE\bfseries HỆ GỢI Ý\par}
 \vspace{0.8cm}
-{\large\bfseries\itshape Xây dựng hệ gợi ý phim lai ghép trên MovieLens và TMDB:\\
-so sánh chín kỹ thuật trên cùng một giao thức\\ và chọn mô hình theo tình huống người dùng\par}
+{\large\bfseries\itshape Xây dựng hệ gợi ý phim demo trên MovieLens và TMDB:\\
+chọn kỹ thuật gợi ý theo tình huống của từng người dùng\par}
 \vspace{2cm}
 {\large Giảng viên hướng dẫn: \tenGVHD\par}
 \vspace{0.6cm}
@@ -99,13 +99,11 @@ so sánh chín kỹ thuật trên cùng một giao thức\\ và chọn mô hình
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
 
-Đồ án so sánh chín kỹ thuật gợi ý phim, ký hiệu B0 đến B8, trên cùng một giao thức đo. Dữ liệu là MovieLens ml-latest-small (100.836 đánh giá, 610 người dùng) kèm metadata TMDB. Các bậc gồm độ phổ biến, láng giềng gần, phân rã ma trận, BPR, nội dung, luật theo phiên, lai ghép và LightGCN. Mọi siêu tham số chọn trên tập validation, mọi chênh lệch kèm khoảng tin cậy 95\% bootstrap ghép cặp theo người dùng.
+Đồ án xây dựng một hệ gợi ý phim demo trên MovieLens ml-latest-small (100.836 đánh giá, 610 người dùng) kèm metadata TMDB. Hệ gồm API JSON và trang web. Nó gợi ý cho người đã có lịch sử và cho người mới chưa chấm phim nào. Gợi ý cập nhật ngay khi người dùng chấm thêm phim. Hệ đưa được phim chưa ai đánh giá vào danh sách, giải thích từng gợi ý và tìm phim tương tự.
 
-Giao thức chính trộn 1 phim đúng với 99 phim âm lấy mẫu. Trên giao thức này, mô hình lai ghép B7 đạt nDCG@10 bằng 0,5215, hơn BPR 0,0328 và hơn phân rã ma trận 0,0212. Khi xếp phim đúng trên toàn danh mục khoảng 9.700 phim, chênh lệch nDCG@10 co lại khoảng 8 lần. Ở giao thức đó chỉ còn chênh lệch với độ phổ biến là có ý nghĩa thống kê; B3, B4, B6, B7, B8 hòa nhau.
+Hệ dùng năm kỹ thuật gợi ý, mỗi kỹ thuật lo một phần việc. Người chưa chấm phim nào nhận danh sách phổ biến. Người có 1 đến 10 đánh giá được phục vụ bằng BPR-MF. Người có hơn 10 đánh giá được phục vụ bằng lai ghép BPR với nội dung TF-IDF trên metadata TMDB. Item-KNN tìm phim tương tự. Ngưỡng 10 đánh giá được chọn trên tập validation. Người dùng mới được phục vụ bằng fold-in, không huấn luyện lại: 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ.
 
-Mô hình tốt nhất đổi theo tình huống. Với người dùng chưa có lịch sử, chỉ độ phổ biến chấm được phim. Với 1 tương tác, BPR đạt 0,437, hơn độ phổ biến 0,076 và hơn B7 0,010. Với phim chưa ai đánh giá, mọi mô hình lọc cộng tác về 0, còn mô hình nội dung giữ được 0,252.
-
-Từ các kết quả này, nhóm xây sản phẩm B9. B9 chọn độ phổ biến, BPR hay B7 theo số phim người dùng đã chấm, với ngưỡng 10 chọn trên validation. Người dùng mới được phục vụ bằng fold-in, không huấn luyện lại: 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ. Chất lượng fold-in không khác vector đã huấn luyện (0,5250 so với 0,5215, khoảng tin cậy chứa 0).
+Mỗi lựa chọn kỹ thuật dựa trên số đo. Nhóm cài chín mô hình chung một hợp đồng, đo trên cùng một giao thức, kèm khoảng tin cậy 95\% bootstrap ghép cặp theo người dùng. Khi lấy mẫu 99 phim âm, lai ghép đạt nDCG@10 bằng 0,5215, hơn BPR 0,033. Với 1 tương tác, BPR hơn lai ghép 0,010 và hơn độ phổ biến 0,076. Với phim chưa ai đánh giá, mọi mô hình lọc cộng tác về 0, còn mô hình nội dung giữ được 0,252. Bốn kỹ thuật còn lại là User-KNN, ALS, luật kết hợp và LightGCN. Cả bốn đều kém BPR ở người dùng chỉ có 1 tương tác, nên không vào hệ.
 
 % ================================================================ MỤC LỤC
 \tableofcontents
@@ -175,7 +173,6 @@ $\mathrm{rank}_u$ & Hạng của phim đúng trong danh sách ứng viên của 
 
 \clearpage
 \pagenumbering{arabic}
-
 % ================================================================ CHƯƠNG 1
 \chapter{Giới thiệu đề tài}
 
@@ -218,8 +215,9 @@ Lọc cộng tác gợi ý dựa trên hành vi của những người dùng tư
 Việc đánh giá một hệ gợi ý cũng dễ sai. Chia dữ liệu ngẫu nhiên cho mô hình nhìn thấy tương lai của chính người dùng đó~\cite{ji2023leak}. Chấm trên một mẫu ứng viên có thể đảo thứ hạng so với chấm trên toàn danh mục~\cite{krichene2020sampled}. Ferrari Dacrema và cộng sự chỉ tái lập được 7 trong 18 phương pháp nơ-ron~\cite{dacrema2019progress}. 6 trong 7 phương pháp đó thường thua các phương pháp đơn giản đã chỉnh kỹ.
 
 \section{Mục tiêu và phạm vi đề tài}
+\label{sec:muctieu}
 
-Đồ án có hai mục tiêu: so sánh chín kỹ thuật gợi ý trên cùng giao thức, rồi dùng kết quả để xây sản phẩm. Bảng~\ref{tab:huong} tóm tắt các hướng đã khảo sát và hạn chế của từng hướng với bài toán.
+Mục tiêu của đồ án là xây dựng một hệ gợi ý phim demo chạy được, kèm căn cứ cho từng kỹ thuật hệ sử dụng. Bảng~\ref{tab:huong} tóm tắt các hướng tiếp cận nhóm đã khảo sát và hạn chế của từng hướng với bài toán. Không hướng nào một mình phục vụ được mọi người dùng và mọi phim, nên hệ phải ghép nhiều kỹ thuật.
 
 \begin{table}[H]
 \centering
@@ -241,42 +239,43 @@ Lai ghép~\cite{burke2002hybrid} & Kết hợp & Có & Phải chọn cách ghép
 \end{tabularx}
 \end{table}
 
-Sản phẩm cần có sáu chức năng:
+Hệ demo cần có bảy chức năng:
 \begin{enumerate}[label=(\roman*)]
 \item gợi ý cho người dùng đã có lịch sử;
 \item gợi ý cho người dùng chưa chấm phim nào;
 \item cập nhật gợi ý ngay khi người dùng chấm thêm phim, không huấn luyện lại;
 \item đưa được phim chưa ai đánh giá lên danh sách;
 \item giải thích lý do của từng gợi ý;
-\item tìm phim tương tự một phim cho trước.
+\item tìm phim tương tự một phim cho trước;
+\item xem chi tiết một phim: ảnh bìa, đạo diễn, diễn viên, và lý do hệ gợi ý phim đó cho người đang xem.
 \end{enumerate}
 
-Việc đánh giá hướng tới ba câu hỏi nghiên cứu:
+Việc xây hệ dẫn tới ba câu hỏi thiết kế:
 \begin{itemize}
-\item \textbf{RQ1.} Trên cùng một giao thức, chín kỹ thuật khác nhau đến đâu, và chênh lệch có còn khi bỏ lấy mẫu ứng viên không?
-\item \textbf{RQ2.} Mô hình tốt nhất có đổi theo độ dài lịch sử của người dùng và với phim chưa ai đánh giá không?
-\item \textbf{RQ3.} Lai ghép (B7) và chọn mô hình theo tình huống (B9) cải thiện được gì, ở nhóm người dùng nào?
+\item \textbf{Q1.} Kỹ thuật nào gợi ý tốt nhất cho người dùng đã có đủ lịch sử?
+\item \textbf{Q2.} Người dùng mới, người dùng ít lịch sử và phim chưa ai đánh giá cần kỹ thuật nào?
+\item \textbf{Q3.} Hệ phục vụ người dùng mới thế nào mà không phải huấn luyện lại mô hình?
 \end{itemize}
 
 Phạm vi của đồ án là bài toán dự đoán tương tác tiếp theo, không phải dự đoán sở thích. Phim kiểm tra là phim người dùng chấm cuối cùng, bất kể số sao: 16,2\% phim kiểm tra bị chấm dưới 3 sao. Mọi đánh giá là ngoại tuyến trên một bộ dữ liệu. Đồ án vì vậy không kết luận về lượt nhấp hay mức giữ chân người dùng.
 
 \section{Định hướng giải pháp}
 
-Đồ án tổ chức các kỹ thuật thành một bậc thang chín bậc, mỗi bậc thêm một ý tưởng so với bậc trước. Mọi bậc cài cùng một hợp đồng lập trình và đo trên cùng một lần chia dữ liệu (\texttt{seed = 42}). Siêu tham số của mọi bậc chọn trên cùng một tập validation. Nhờ vậy chênh lệch giữa hai bậc quy được cho đúng ý tưởng mà bậc sau thêm vào.
+Hệ chọn kỹ thuật theo tình huống của từng người dùng, xác định bằng số phim người đó đã chấm. Ba tình huống dùng ba kỹ thuật: độ phổ biến, BPR-MF và lai ghép BPR với nội dung. Item-KNN lo việc tìm phim tương tự. Ba kỹ thuật của ba tình huống lấy từ một lần huấn luyện, nên đổi tình huống không tốn thêm chi phí.
 
-Nhóm đo thêm ba điều kiện ngoài giao thức chính. Đó là xếp trên toàn danh mục, người dùng mới (lịch sử còn 1, 3, 5, 10 tương tác) và phim mới. Kết quả của ba điều kiện này quyết định cách ghép ở B7 và cách chọn mô hình ở B9.
+Để chọn kỹ thuật cho từng tình huống, nhóm cài chín mô hình chung một hợp đồng lập trình và đo trên cùng một lần chia dữ liệu (\texttt{seed = 42}). Siêu tham số của mọi mô hình chọn trên cùng một tập validation. Ngoài giao thức chính, nhóm đo thêm ba điều kiện: xếp trên toàn danh mục, người dùng mới và phim mới. Kết quả của ba điều kiện này quyết định cách ghép các kỹ thuật trong hệ.
 
 Đồ án có bốn đóng góp:
 \begin{enumerate}[label=(\roman*)]
-\item Một khung đo chung: phép chia theo thời gian, chọn siêu tham số trên validation, khoảng tin cậy ghép cặp. Khung đo được kiểm tra bằng mô hình ngẫu nhiên qua 10 seed. Mỗi bảng số có file \texttt{.meta.json} ghi seed, commit và phiên bản thư viện.
-\item Chín mô hình tự cài bằng numpy và scipy (riêng B6 dùng \texttt{mlxtend} để khai phá), mỗi mô hình có câu giải thích. LightGCN cài không cần PyTorch.
-\item Một sản phẩm gồm API JSON và trang web, chọn mô hình theo tình huống và phục vụ người dùng mới bằng fold-in.
-\item Ba kết quả về giao thức. Chênh lệch co lại khoảng 8 lần khi bỏ lấy mẫu. AUC chủ yếu đo việc mô hình có chấm được phim đúng hay không. Ba kết luận lật khi đổi một chi tiết nhỏ của giao thức.
+\item Một hệ gợi ý phim demo gồm API JSON và trang web, chọn kỹ thuật theo tình huống và phục vụ người dùng mới bằng fold-in.
+\item Năm kỹ thuật gợi ý tự cài bằng numpy và scipy, riêng vector TF-IDF dùng scikit-learn. Mỗi kỹ thuật sinh câu giải thích cho từng gợi ý.
+\item Căn cứ đo được cho từng lựa chọn kỹ thuật: phép chia theo thời gian, chọn siêu tham số trên validation, khoảng tin cậy ghép cặp. Khung đo được kiểm tra bằng mô hình ngẫu nhiên qua 10 seed.
+\item Bốn kỹ thuật khác (User-KNN, ALS, luật kết hợp, LightGCN) được cài và đo, kèm lý do không đưa vào hệ.
 \end{enumerate}
 
 \section{Bố cục đồ án}
 
-Chương~\ref{ch:dulieu} giới thiệu MovieLens, TMDB, cách tiền xử lý và các vấn đề của dữ liệu. Chương~\ref{ch:phuongphap} trình bày hợp đồng chung và chín bậc mô hình cùng sản phẩm B9. Chương~\ref{ch:thietlap} mô tả giao thức chia dữ liệu, độ đo, cách kiểm định và danh sách thí nghiệm. Chương~\ref{ch:ketqua} trình bày kết quả. Chương~\ref{ch:sanpham} mô tả sản phẩm. Chương~\ref{ch:ketluan} trả lời ba câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.
+Chương~\ref{ch:dulieu} giới thiệu MovieLens, TMDB, cách tiền xử lý và các vấn đề của dữ liệu. Chương~\ref{ch:thietke} trình bày kiến trúc của hệ và cách hệ chọn kỹ thuật theo tình huống. Chương~\ref{ch:kythuat} trình bày năm kỹ thuật gợi ý trong hệ và câu giải thích của chúng. Chương~\ref{ch:sanpham} mô tả sản phẩm demo: giao diện, API, kịch bản sử dụng và kiểm thử. Chương~\ref{ch:danhgia} trình bày giao thức đánh giá và căn cứ cho từng lựa chọn kỹ thuật. Chương~\ref{ch:ketluan} tổng kết, nêu hạn chế và hướng phát triển. Phụ lục~\ref{ch:phuluc} mô tả bốn kỹ thuật đã thử nhưng không dùng.
 
 % ================================================================ CHƯƠNG 2
 \chapter{Dữ liệu}
@@ -376,177 +375,61 @@ Hình~\ref{fig:rating} cho phân bố số sao. Mức 4 sao chiếm 26,6\%, mứ
 MovieLens cho hành vi chấm điểm của 610 người dùng, TMDB cho metadata của 98,8\% danh mục. Năm vấn đề ở mục trên quyết định cách chia dữ liệu và cách viết kết luận ở các chương sau.
 
 % ================================================================ CHƯƠNG 3
-\chapter{Phương pháp}
-\label{ch:phuongphap}
+\chapter{Thiết kế hệ gợi ý}
+\label{ch:thietke}
 
 \section*{Tổng quan}
-Chương này trình bày hợp đồng lập trình chung, rồi lần lượt chín bậc mô hình B0 đến B8 và sản phẩm B9. Mỗi bậc nêu công thức, siêu tham số đã chọn và cách sinh câu giải thích.
+Chương này trình bày kiến trúc của hệ, hợp đồng lập trình chung cho mọi mô hình và cách hệ chọn kỹ thuật theo tình huống của từng người dùng.
 
-\section{Bậc thang chín mô hình và hợp đồng chung}
+\section{Kiến trúc}
 
-Hình~\ref{fig:bacthang} cho thấy quan hệ giữa các bậc. Mỗi bậc giữ phần lớn của bậc trước và đổi một chỗ. Ví dụ, B4 giữ dạng điểm của B3 và đổi hàm mục tiêu; B8 giữ hàm mục tiêu của B4 và thêm lan truyền trên đồ thị.
+Sản phẩm nằm trong gói \texttt{recsys/serve/} và chạy bằng lệnh \texttt{python -m recsys.serve}, cổng 8000. Hình~\ref{fig:kientruc} cho thấy hai phần: \texttt{Engine} huấn luyện và lưu mô hình, \texttt{Policy} chọn mô hình theo tình huống, còn ứng dụng Flask nhận yêu cầu.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=0.95cm, text width=2.2cm, fill=blue!6},
-  hl/.style={box, fill=orange!15},
-  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
-  node distance=0.5cm and 0.5cm]
-\node[box] (b0) {B0\\Độ phổ biến};
-\node[box, right=of b0] (b1) {B1, B2\\Láng giềng gần};
-\node[box, right=of b1] (b3) {B3\\Phân rã ma trận};
-\node[box, right=of b3] (b4) {B4\\BPR};
-\node[box, right=of b4] (b8) {B8\\LightGCN};
-\node[box, below=of b1] (b6) {B6\\Luật theo phiên};
-\node[box, below=of b0] (b5) {B5\\Nội dung};
-\node[hl, below=of b3, yshift=-1.3cm] (b7) {B7\\Lai ghép};
-\node[hl, below=of b7] (b9) {B9\\Chọn theo tình huống};
-\draw[arr] (b0) -- (b1);
-\draw[arr] (b1) -- node[above,font=\scriptsize]{nén} (b3);
-\draw[arr] (b3) -- node[above,font=\scriptsize]{xếp cặp} (b4);
-\draw[arr] (b4) -- node[above,font=\scriptsize]{đồ thị} (b8);
-\draw[arr] (b1) -- node[right,font=\scriptsize]{phiên} (b6);
-\draw[arr] (b4) |- (b7);
-\draw[arr] (b5) |- ([yshift=0.2cm]b7.west);
-\draw[arr] (b0.west) -- ++(-0.35,0) |- ([yshift=-0.2cm]b7.west);
-\draw[arr] (b7) -- (b9);
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=1cm, text width=2.7cm, fill=blue!6},
+  db/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, font=\small, minimum height=1.1cm, text width=2.6cm, fill=gray!10},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  node distance=0.7cm and 0.7cm]
+\node[db] (ml) {MovieLens\\+ TMDB};
+\node[db, below=of ml] (log) {\texttt{danh\_gia\_moi}\\\texttt{.jsonl}};
+\node[box, right=of ml] (eng) {\texttt{Engine}\\huấn luyện B7,\\ItemKNN};
+\node[box, right=of eng] (pol) {\texttt{Policy} (B9)\\chọn mô hình,\\fold-in};
+\node[box, right=of pol] (api) {Flask\\API JSON\\+ trang web};
+\node[box, below=of eng] (cache) {Cache mô hình\\\texttt{data/serve/}};
+\node[box, below=of api, fill=orange!12] (user) {Người dùng,\\trình duyệt};
+\draw[arr] (ml) -- (eng);
+\draw[arr] (log) -- node[sloped,below,font=\scriptsize]{lần khởi động sau} (eng);
+\draw[arr] (eng) -- (cache);
+\draw[arr] (eng) -- (pol);
+\draw[arr] (pol) -- (api);
+\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick] (api) -- (user);
+\draw[arr] (api.east) -- ++(0.4,0) |- ([yshift=-0.6cm]log.south) node[pos=0.75,below,font=\scriptsize]{đánh giá mới} -- (log.south);
 \end{tikzpicture}
-\caption{Quan hệ giữa các bậc. Mũi tên ghi thay đổi mà bậc sau thêm vào; B7 ghép B0, B4, B5; B9 chọn giữa các thành phần của B7}
-\label{fig:bacthang}
+\caption{Kiến trúc sản phẩm}
+\label{fig:kientruc}
 \end{figure}
 
-Mọi bậc kế thừa lớp \texttt{Recommender} trong \texttt{recsys/base.py} và chỉ cài ba phương thức:
+Khác web demo ở Mục~\ref{sec:demo}, sản phẩm huấn luyện trên toàn bộ 100.836 đánh giá, không giấu phim kiểm tra. Huấn luyện B7 trên toàn bộ dữ liệu mất khoảng 20 giây ở lần khởi động đầu (\texttt{Engine.build}); các lần sau nạp từ cache. Đánh giá mới ghi vào \texttt{data/serve/danh\_gia\_moi.jsonl} và được gộp vào dữ liệu huấn luyện ở lần khởi động sau. Tham số \texttt{--rebuild} bỏ cache và huấn luyện lại.
+
+Phim tương tự lấy láng giềng của Item-KNN. Phim chưa ai đánh giá không có láng giềng, nên lùi về cosine nội dung của B5.
+
+\section{Hợp đồng chung cho mọi mô hình}
+
+Mọi mô hình kế thừa lớp \texttt{Recommender} trong \texttt{recsys/base.py} và chỉ cài ba phương thức:
 \begin{itemize}
 \item \texttt{\_fit(train)}: học từ bảng \texttt{user\_id, item\_id, rating, timestamp}.
 \item \texttt{score(user\_id, item\_ids)}: trả mảng điểm, điểm cao được gợi ý trước.
 \item \texttt{explain(user\_id, item\_id)}: trả câu giải thích cho một gợi ý.
 \end{itemize}
 
-Phương thức \texttt{recommend()} suy ra từ \texttt{score()} nên không bậc nào viết lại. Hợp đồng có một quy tắc bắt buộc: phim không có bằng chứng nhận điểm $-\infty$, không nhận 0. Trả 0 là sai vì 0 có thể cao hơn điểm thật của phim khác. Phim không có bằng chứng khi đó leo lên đầu danh sách. \texttt{recommend()} bỏ các phim có điểm $-\infty$. Mô hình không tự đọc file hay gọi mạng; dữ liệu phụ như tên phim truyền qua tham số.
+Phương thức \texttt{recommend()} suy ra từ \texttt{score()} nên không mô hình nào viết lại. Hợp đồng có một quy tắc bắt buộc: phim không có bằng chứng nhận điểm $-\infty$, không nhận 0. Trả 0 là sai vì 0 có thể cao hơn điểm thật của phim khác. Phim không có bằng chứng khi đó leo lên đầu danh sách. \texttt{recommend()} bỏ các phim có điểm $-\infty$. Mô hình không tự đọc file hay gọi mạng; dữ liệu phụ như tên phim truyền qua tham số.
 
-\section{B0: độ phổ biến và ngẫu nhiên}
-
-B0 có hai mô hình không cá nhân hóa. \textbf{Popularity} chấm mỗi phim bằng số người đã đánh giá nó trong tập huấn luyện:
-\begin{equation}
-s(u,j) = \bigl|\{v \in U : x_{vj} = 1\}\bigr|.
-\end{equation}
-Popularity là mốc mà mọi bậc sau phải vượt. Câu giải thích có dạng ``Phim phổ biến, 125 người đã đánh giá''.
-
-\textbf{Random} chấm mỗi phim bằng một số ngẫu nhiên, gieo theo cặp (seed, mã người dùng). Random dùng để kiểm tra khung đo. Với 1 phim đúng trong 100 ứng viên, kỳ vọng lý thuyết là recall@10 bằng 0,10 và AUC bằng 0,50. Ban đầu mô hình gieo bằng \texttt{seed + user\_id}. Khi đó người dùng $u$ ở seed 1 dùng đúng luồng số của người dùng $u+1$ ở seed 0. Lỗi này làm AUC 0,5258 lặp lại ở mọi seed, trông giống khung đo sai; nhóm sửa thành gieo theo cặp.
-
-\section{B1 và B2: láng giềng gần}
-
-\textbf{B1 Item-KNN}~\cite{sarwar2001item} đo độ tương đồng giữa hai phim bằng cosine giữa hai cột của ma trận rating. Mỗi phim giữ $k$ láng giềng có độ tương đồng dương lớn nhất. Điểm ở chế độ \texttt{sum} là tổng độ tương đồng với những phim người dùng đã chấm:
-\begin{equation}
-s(u,j) = \sum_{m \in H_u \cap N_k(j)} \mathrm{sim}(j,m), \qquad s(u,j) = -\infty \text{ khi } H_u \cap N_k(j) = \varnothing.
-\label{eq:itemknn}
-\end{equation}
-
-\textbf{B2 User-KNN}~\cite{resnick1994grouplens} đo độ tương đồng giữa hai người dùng bằng tương quan Pearson. Pearson tính như cosine trên ma trận đã trừ trung bình của từng người. Điểm là tổng độ tương đồng của các láng giềng đã chấm phim đó:
-\begin{equation}
-s(u,i) = \sum_{v \in N_k(u),\; x_{vi}=1} \mathrm{sim}(u,v).
-\end{equation}
-
-Hai bậc còn có chế độ \texttt{weighted}, tức công thức dự đoán rating của bài giảng:
-\begin{equation}
-\hat r_{uj} = \frac{\sum_{m} \mathrm{sim}(j,m)\, r_{um}}{\sum_{m} \mathrm{sim}(j,m)}.
-\end{equation}
-Chế độ này trả lời câu hỏi khác (sai số MAE, RMSE), nên nhóm dùng \texttt{sum} cho xếp hạng và đo cả hai ở Mục~\ref{sec:chedo}. Số láng giềng chọn trên validation: $k = 80$ cho Item-KNN, $k = 40$ cho User-KNN, ghi ở hằng số \texttt{K\_ITEM}, \texttt{K\_USER}.
-
-Câu giải thích của B1 nêu số phim tương tự người dùng đã chấm và ba phim gần nhất. Câu của B2 nêu số người có sở thích giống đã đánh giá phim đó.
-
-\section{B3: phân rã ma trận bằng ALS}
-
-B3 biểu diễn mỗi người dùng và mỗi phim bằng một vector $f$ chiều; điểm là tích vô hướng $\mathbf{p}_u^\top \mathbf{q}_i$. Khác KNN, hai phim chưa từng có chung người xem vẫn có thể gần nhau. Chế độ mặc định là \textbf{implicit}~\cite{hu2008implicit}, học việc người dùng có chấm phim hay không:
-\begin{equation}
-\min_{P,Q} \sum_{u,i} c_{ui}\,\bigl(x_{ui} - \mathbf{p}_u^\top \mathbf{q}_i\bigr)^2 + \lambda\Bigl(\sum_u \|\mathbf{p}_u\|^2 + \sum_i \|\mathbf{q}_i\|^2\Bigr), \qquad c_{ui} = 1 + a\,x_{ui}.
-\end{equation}
-
-Mọi ô của ma trận đều tham gia: ô đã chấm có mục tiêu 1 với độ tin cậy $1+a$, ô chưa chấm có mục tiêu 0 với độ tin cậy 1. Cố định $Q$ thì mỗi $\mathbf{p}_u$ là nghiệm của một bài toán hồi quy ridge:
-\begin{equation}
-\mathbf{p}_u = \bigl(Q^\top C^u Q + \lambda E\bigr)^{-1} Q^\top C^u \mathbf{x}_u,
-\label{eq:als}
-\end{equation}
-và ngược lại cho $\mathbf{q}_i$. Nhóm chọn ALS thay vì SGD vì ma trận có $610 \times 9.724 \approx 5{,}9$ triệu ô; ALS không phải duyệt từng ô nhờ tính sẵn $Q^\top Q$. Siêu tham số chọn trên validation: $f = 32$, $\lambda = 10$, $a = 10$, 15 vòng lặp.
-
-Chế độ \textbf{explicit}~\cite{koren2009mf} học rating trên các ô đã chấm, có bias: $\hat r_{ui} = \mu + b_u + b_i + \mathbf{p}_u^\top \mathbf{q}_i$, với $f = 32$, $\lambda = 30$. Nhóm chỉ dùng chế độ này để so sánh.
-
-Câu giải thích của B3 là một phân rã chính xác. Trong~\eqref{eq:als}, $\mathbf{x}_u$ chỉ khác 0 ở các phim trong $H_u$, nên $\mathbf{p}_u = A_u \sum_{i \in H_u} c_{ui}\mathbf{q}_i$ với $A_u$ là ma trận nghịch đảo. Điểm của phim $j$ tách đúng thành tổng đóng góp của từng phim đã xem:
-\begin{equation}
-s(u,j) = \sum_{i \in H_u} c_{ui}\, \mathbf{q}_j^\top A_u \mathbf{q}_i.
-\end{equation}
-\texttt{explain()} nêu ba phim đóng góp nhiều nhất; có test chốt đẳng thức này.
-
-\section{B4: BPR-MF}
-
-B4~\cite{rendle2009bpr} giữ dạng điểm của B3 và thêm bias của phim: $s(u,i) = b_i + \mathbf{p}_u^\top \mathbf{q}_i$. Khác B3 ở mục tiêu: BPR không khớp giá trị tuyệt đối của từng ô, chỉ đòi phim đã chấm $i$ có điểm cao hơn phim chưa chấm $j$:
-\begin{equation}
-\max_{\Theta} \sum_{(u,i,j)} \ln \sigma\bigl(s(u,i) - s(u,j)\bigr) - \lambda \|\Theta\|^2.
-\end{equation}
-Hàm này là dạng liên tục của AUC. BPR không có nghiệm đóng, nên nhóm học bằng SGD theo lô 1.024 cặp, phim âm lấy đều trong các phim người dùng chưa chấm. Siêu tham số chọn trên validation: $f = 64$, tốc độ học 0,1, $\lambda = 0{,}01$, 80 epoch.
-
-Ở BPR, $\mathbf{p}_u$ là tham số tự do nên không có đẳng thức phân rã như B3. \texttt{explain()} của BPR là giải thích hậu kiểm. Nó nêu ba phim đã xem có vector gần $\mathbf{q}_i$ nhất theo cosine. Câu này nói ``phim này giống những phim bạn đã xem'', không nói điểm đến từ đâu.
-
-\section{B5: gợi ý theo nội dung}
-
-B5 biểu diễn mỗi phim bằng một vector TF-IDF~\cite{salton1988term} $\mathbf{x}_i$ đã chuẩn hóa L2. Vector dựng từ năm trường: thể loại, thập niên, đạo diễn, diễn viên và từ khóa. Tên người được nối thành một token. Hồ sơ người dùng là tổng có trọng số các vector phim đã xem, và điểm là cosine:
-\begin{equation}
-\mathbf{p}_u = \sum_{i \in H_u} w_i\, \mathbf{x}_i, \qquad w_i = 0{,}5^{\,t_i / h}, \qquad s(u,j) = \frac{\mathbf{p}_u^\top \mathbf{x}_j}{\|\mathbf{p}_u\|},
-\end{equation}
-trong đó $t_i$ là số tương tác xảy ra sau phim $i$ (phim gần nhất có $t_i = 0$) và $h$ là chu kỳ bán rã.
-
-Vì $\mathbf{x}_i$ đã chuẩn hóa, $\mathbf{p}_u^\top \mathbf{x}_j = \sum_{i} w_i \cos(\mathbf{x}_i, \mathbf{x}_j)$. Đây đúng là công thức~\eqref{eq:itemknn} của Item-KNN. Chỉ khác ở hai điểm: độ tương đồng lấy từ metadata, và không cắt $k$ láng giềng.
-
-Siêu tham số chọn trên validation: đủ năm trường, $h = 3$, token thể loại trọng số 1, token đạo diễn trọng số 4. Mỗi phim đã xem tính là một phiếu, không nhân theo rating. Thêm tóm tắt phim làm nDCG@10 validation giảm từ 0,2245 xuống 0,1796, nên tóm tắt không được dùng.
-
-Câu giải thích của B5 là phân rã chính xác theo hai chiều. Hai chiều đó là đóng góp của từng đặc trưng và của từng phim đã xem. \texttt{explain()} nêu ba đặc trưng và hai phim đóng góp nhiều nhất.
-
-\section{B6: luật kết hợp theo phiên}
-
-B6 cắt lịch sử mỗi người dùng thành các phiên: hai rating liền nhau cách không quá 1.800 giây thì cùng phiên. Mỗi phiên là một giao dịch. Thuật toán FP-growth~\cite{han2000fpgrowth} trong \texttt{mlxtend}~\cite{raschka2018mlxtend} tìm các cặp phim xuất hiện trong ít nhất \texttt{min\_support} phần giao dịch, rồi sinh luật $\{a\} \to \{j\}$~\cite{agrawal1994fast}. Gọi $C_u$ là ngữ cảnh gồm 10 phim gần nhất. Điểm của phim $j$ là độ tin cậy lớn nhất của các luật có vế trái trong $C_u$:
-\begin{equation}
-\mathrm{conf}(a \to j) = \frac{\mathrm{supp}(\{a,j\})}{\mathrm{supp}(\{a\})}, \qquad s(u,j) = \max_{a \in C_u} \mathrm{conf}(a \to j).
-\end{equation}
-Không luật nào khớp thì điểm là $-\infty$.
-
-Siêu tham số chọn trên validation: khoảng nghỉ 1.800 giây, \texttt{min\_support} 0,0005, luật dài tối đa 2 phim, ngữ cảnh 10 phim. Mức \texttt{min\_support} 0,0005 tương ứng ``cặp phim cùng xuất hiện trong ít nhất 2 phiên'' và sinh 2.303.914 luật. Câu giải thích nêu luật mạnh nhất, kèm độ tin cậy và số phiên làm bằng chứng.
-
-\section{B7: lai ghép}
-
-B7 ghép ba bậc đã có theo ba nhánh, mỗi nhánh dựa trên một kết quả đo được ở bậc trước~\cite{burke2002hybrid}:
-\begin{enumerate}
-\item Người dùng chưa có lịch sử dùng Popularity (B0), vì BPR và B5 đều không có hồ sơ.
-\item Phim BPR không chấm được (phim chưa ai đánh giá) dùng điểm nội dung của B5.
-\item Phần còn lại trộn BPR và B5 trên thang phân vị:
-\begin{equation}
-s(u,j) = (1-\alpha_u)\,\pi_u^{\mathrm{BPR}}(j) + \alpha_u\,\pi_u^{\mathrm{B5}}(j), \qquad \alpha_u = \alpha\,\frac{n_u}{n_u + \kappa}.
-\label{eq:hybrid}
-\end{equation}
-\end{enumerate}
-
-Điểm BPR không giới hạn, còn điểm B5 là cosine trong khoảng [0; 1], nên cộng thẳng thì nhánh có thang lớn hơn thắng. Vì vậy mỗi nhánh đổi điểm sang phân vị $\pi_u$ trong toàn danh mục, tính riêng cho từng người dùng. Thống kê lấy trên toàn danh mục chứ không trên danh sách ứng viên. Nếu lấy trên ứng viên, điểm của cùng một phim đổi theo 99 phim âm đi kèm. \texttt{score()} và \texttt{recommend()} khi đó xếp khác nhau.
-
-Siêu tham số chọn trên validation theo hai bước. Bước 1 chọn cách chuẩn hóa phân vị và $\alpha = 0{,}1$, nDCG@10 validation 0,5161. Bước 2 chọn dạng của $\alpha_u$ trên validation có cắt lịch sử: dạng co rút với $\kappa = 30$. Với $\kappa = 30$, người dùng 1 tương tác có $\alpha_u = 0{,}003$, người dùng 100 tương tác có $\alpha_u = 0{,}077$.
-
-\texttt{recommend()} của hợp đồng chỉ duyệt phim đã gặp lúc huấn luyện. B7 vì vậy mở rộng danh mục ứng viên sang cả phim chưa có trong tập huấn luyện. Câu giải thích lấy từ nhánh đóng góp nhiều hơn vào điểm. Phim mới dùng câu của B5, thêm tiền tố ``Phim mới, chưa ai đánh giá''.
-
-\section{B8: LightGCN}
-
-B8~\cite{he2020lightgcn} dùng cùng hàm mục tiêu và cùng dạng điểm với BPR. B8 chỉ khác B4 ở một chỗ. Trước khi tính điểm, vector được lan truyền $K$ lớp trên đồ thị hai phía người dùng, phim:
-\begin{equation}
-E^{(\ell+1)} = \tilde{A}\,E^{(\ell)}, \qquad \tilde{A} = D^{-1/2} A D^{-1/2}, \qquad E = \frac{1}{K+1}\sum_{\ell=0}^{K} E^{(\ell)}, \qquad s(u,i) = \mathbf{e}_u^\top \mathbf{e}_i.
-\end{equation}
-Mỗi lớp lấy trung bình có chuẩn hóa của hàng xóm, không có ma trận trọng số và hàm kích hoạt. Với $K = 0$, mô hình là BPR-MF không bias.
-
-Đề xuất đề tài ghi ``B8 NeuMF hoặc LightGCN''. Nhóm chọn LightGCN vì nó chỉ khác B4 đúng một thay đổi, nên chênh lệch với B4 quy được cho đồ thị. NeuMF~\cite{he2017ncf} đổi cả hàm mục tiêu lẫn dạng điểm. Rendle và cộng sự cho thấy tích vô hướng chỉnh kỹ hơn MLP của NeuMF~\cite{rendle2020ncf}.
-
-Lan truyền là tuyến tính: $E = M E^{(0)}$ với $M = \frac{1}{K+1}\sum_\ell \tilde{A}^\ell$. Vì $\tilde{A}$ đối xứng nên $M^\top = M$, và gradient theo $E^{(0)}$ là $M G$. Lan truyền ngược chính là lan truyền xuôi áp lên ma trận gradient, nên nhóm cài bằng scipy, không cần PyTorch. Siêu tham số chọn trên validation: $K = 4$, tốc độ học 0,01, $\lambda = 10^{-4}$, 300 epoch, $f = 64$, lô 8.192 cặp, cập nhật tham số bằng Adam~\cite{kingma2015adam}. Câu giải thích kế thừa từ BPR, là giải thích hậu kiểm.
-
-\section{B9: chọn mô hình theo tình huống}
+\section{Chọn kỹ thuật theo tình huống}
 \label{sec:b9}
 
-B0 đến B8 trả lời câu hỏi ``mô hình nào tốt hơn trung bình trên 610 người dùng''. Sản phẩm phải trả lời câu hỏi khác: với người dùng này, dùng mô hình nào. Theo Chương~\ref{ch:ketqua}, không mô hình nào tốt nhất ở mọi độ dài lịch sử. B9 vì vậy chọn theo số phim người dùng đã chấm (Bảng~\ref{tab:b9}).
+Một hệ gợi ý không dùng một mô hình cho mọi người. Câu hỏi của hệ là: với người dùng này, dùng kỹ thuật nào. Theo Chương~\ref{ch:danhgia}, không mô hình nào tốt nhất ở mọi độ dài lịch sử. Thành phần \texttt{Policy} (mã B9) vì vậy chọn kỹ thuật theo số phim người dùng đã chấm (Bảng~\ref{tab:b9}).
 
 \begin{table}[H]
 \centering
@@ -567,6 +450,102 @@ B0 đến B8 trả lời câu hỏi ``mô hình nào tốt hơn trung bình trê
 Ba mô hình lấy từ một lần huấn luyện B7, nên B9 không huấn luyện thêm gì. Ngưỡng $N_{\mathrm{it}} = 10$ chọn trên validation (Mục~\ref{sec:kq-b9}).
 
 \textbf{Fold-in} phục vụ người dùng không có mặt lúc huấn luyện: người dùng mới đăng ký, hoặc người dùng cũ chấm thêm phim. Fold-in giữ phần đã học của phim và chỉ tính phần riêng của người dùng. Với BPR, nó giữ $Q$ và $b$, rồi học riêng $\mathbf{p}_u$ bằng đúng vòng SGD của BPR (cùng tốc độ học, điều chuẩn, số epoch). Với B5, hồ sơ tính đúng công thức của B5. B7 dùng lại công thức trộn trên hai mô hình đã fold-in. Bản sao fold-in dùng chung ma trận với mô hình gốc và không ghi vào chúng, nên nhiều yêu cầu chạy song song được.
+
+\section*{Kết chương}
+Hệ có hai phần chính. \texttt{Engine} huấn luyện mô hình trên toàn bộ dữ liệu, còn \texttt{Policy} chọn kỹ thuật theo số phim người dùng đã chấm. Mọi mô hình dùng chung một hợp đồng, nên Policy đổi kỹ thuật mà không đổi cách gọi. Chương sau trình bày từng kỹ thuật.
+
+% ================================================================ CHƯƠNG 4
+\chapter{Các kỹ thuật gợi ý trong hệ}
+\label{ch:kythuat}
+
+\section*{Tổng quan}
+Chương này trình bày năm kỹ thuật hệ sử dụng, theo thứ tự ở Bảng~\ref{tab:kythuat}. Mỗi kỹ thuật nêu công thức, siêu tham số đã chọn trên validation và cách sinh câu giải thích. Căn cứ đo được cho từng lựa chọn nằm ở Chương~\ref{ch:danhgia}. Trong mã nguồn và các bảng số, mỗi mô hình mang một mã từ B0 đến B9.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Năm kỹ thuật trong hệ và vai trò của chúng}
+\label{tab:kythuat}
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Mã} & \textbf{Kỹ thuật} & \textbf{Vai trò trong hệ}\\
+\midrule
+B0 & Độ phổ biến & Gợi ý cho người dùng chưa chấm phim nào\\
+B1 & Item-KNN & Tìm phim tương tự một phim cho trước\\
+B4 & BPR-MF & Gợi ý cho người dùng có 1 đến 10 đánh giá, fold-in cho người dùng mới\\
+B5 & Nội dung TF-IDF & Chấm điểm phim chưa ai đánh giá, là một thành phần của lai ghép\\
+B7 & Lai ghép BPR với nội dung & Gợi ý cho người dùng có hơn 10 đánh giá\\
+B9 & Chọn theo tình huống & Chọn giữa B0, B4 và B7 (Mục~\ref{sec:b9})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Độ phổ biến cho người dùng mới}
+
+\textbf{Popularity} chấm mỗi phim bằng số người đã đánh giá nó trong tập huấn luyện:
+\begin{equation}
+s(u,j) = \bigl|\{v \in U : x_{vj} = 1\}\bigr|.
+\end{equation}
+Popularity là mốc mà mọi kỹ thuật cá nhân hóa phải vượt. Câu giải thích có dạng ``Phim phổ biến, 125 người đã đánh giá''.
+
+Người dùng chưa chấm phim nào không có tín hiệu cá nhân. Với họ, độ phổ biến là kỹ thuật duy nhất chấm được phim (Mục~\ref{sec:usermoi}).
+
+\section{Item-KNN cho phim tương tự}
+
+\textbf{B1 Item-KNN}~\cite{sarwar2001item} đo độ tương đồng giữa hai phim bằng cosine giữa hai cột của ma trận rating. Mỗi phim giữ $k$ láng giềng có độ tương đồng dương lớn nhất. Điểm ở chế độ \texttt{sum} là tổng độ tương đồng với những phim người dùng đã chấm:
+\begin{equation}
+s(u,j) = \sum_{m \in H_u \cap N_k(j)} \mathrm{sim}(j,m), \qquad s(u,j) = -\infty \text{ khi } H_u \cap N_k(j) = \varnothing.
+\label{eq:itemknn}
+\end{equation}
+
+Số láng giềng chọn trên validation là $k = 80$, ghi ở hằng số \texttt{K\_ITEM}. Câu giải thích của Item-KNN nêu số phim tương tự người dùng đã chấm và ba phim gần nhất.
+
+Trong hệ, Item-KNN được huấn luyện trên toàn bộ dữ liệu để tìm phim tương tự. Láng giềng của một phim không phụ thuộc người đang xem, nên hệ trả lời ngay câu ``phim này giống phim nào''. Phim chưa ai đánh giá không có láng giềng, nên hệ lùi về cosine nội dung của B5. Khi lấy mẫu, Item-KNN hơn User-KNN 0,055 nDCG@10 (Mục~\ref{sec:bangchinh}).
+
+\section{BPR-MF cho người dùng ít lịch sử}
+
+BPR~\cite{rendle2009bpr} biểu diễn mỗi người dùng và mỗi phim bằng một vector $f$ chiều, cộng thêm bias của phim: $s(u,i) = b_i + \mathbf{p}_u^\top \mathbf{q}_i$. BPR không khớp giá trị tuyệt đối của từng ô ma trận. Nó chỉ đòi phim đã chấm $i$ có điểm cao hơn phim chưa chấm $j$:
+\begin{equation}
+\max_{\Theta} \sum_{(u,i,j)} \ln \sigma\bigl(s(u,i) - s(u,j)\bigr) - \lambda \|\Theta\|^2.
+\end{equation}
+Hàm này là dạng liên tục của AUC. BPR không có nghiệm đóng, nên nhóm học bằng SGD theo lô 1.024 cặp, phim âm lấy đều trong các phim người dùng chưa chấm. Siêu tham số chọn trên validation: $f = 64$, tốc độ học 0,1, $\lambda = 0{,}01$, 80 epoch.
+
+Ở BPR, $\mathbf{p}_u$ là tham số tự do nên không có đẳng thức phân rã như ALS (Mục~\ref{sec:als}). \texttt{explain()} của BPR là giải thích hậu kiểm. Nó nêu ba phim đã xem có vector gần $\mathbf{q}_i$ nhất theo cosine. Câu này nói ``phim này giống những phim bạn đã xem'', không nói điểm đến từ đâu.
+
+Fold-in của BPR, dùng để phục vụ người dùng mới, trình bày ở Mục~\ref{sec:b9}.
+
+\section{Gợi ý theo nội dung cho phim mới}
+
+B5 biểu diễn mỗi phim bằng một vector TF-IDF~\cite{salton1988term} $\mathbf{x}_i$ đã chuẩn hóa L2. Vector dựng từ năm trường: thể loại, thập niên, đạo diễn, diễn viên và từ khóa. Tên người được nối thành một token. Hồ sơ người dùng là tổng có trọng số các vector phim đã xem, và điểm là cosine:
+\begin{equation}
+\mathbf{p}_u = \sum_{i \in H_u} w_i\, \mathbf{x}_i, \qquad w_i = 0{,}5^{\,t_i / h}, \qquad s(u,j) = \frac{\mathbf{p}_u^\top \mathbf{x}_j}{\|\mathbf{p}_u\|},
+\end{equation}
+trong đó $t_i$ là số tương tác xảy ra sau phim $i$ (phim gần nhất có $t_i = 0$) và $h$ là chu kỳ bán rã.
+
+Vì $\mathbf{x}_i$ đã chuẩn hóa, $\mathbf{p}_u^\top \mathbf{x}_j = \sum_{i} w_i \cos(\mathbf{x}_i, \mathbf{x}_j)$. Đây đúng là công thức~\eqref{eq:itemknn} của Item-KNN. Chỉ khác ở hai điểm: độ tương đồng lấy từ metadata, và không cắt $k$ láng giềng.
+
+Siêu tham số chọn trên validation: đủ năm trường, $h = 3$, token thể loại trọng số 1, token đạo diễn trọng số 4. Mỗi phim đã xem tính là một phiếu, không nhân theo rating. Thêm tóm tắt phim làm nDCG@10 validation giảm từ 0,2245 xuống 0,1796, nên tóm tắt không được dùng.
+
+Câu giải thích của B5 là phân rã chính xác theo hai chiều. Hai chiều đó là đóng góp của từng đặc trưng và của từng phim đã xem. \texttt{explain()} nêu ba đặc trưng và hai phim đóng góp nhiều nhất.
+
+\section{Lai ghép BPR với nội dung cho người dùng đủ lịch sử}
+
+B7 ghép ba bậc đã có theo ba nhánh, mỗi nhánh dựa trên một kết quả đo được ở bậc trước~\cite{burke2002hybrid}:
+\begin{enumerate}
+\item Người dùng chưa có lịch sử dùng Popularity (B0), vì BPR và B5 đều không có hồ sơ.
+\item Phim BPR không chấm được (phim chưa ai đánh giá) dùng điểm nội dung của B5.
+\item Phần còn lại trộn BPR và B5 trên thang phân vị:
+\begin{equation}
+s(u,j) = (1-\alpha_u)\,\pi_u^{\mathrm{BPR}}(j) + \alpha_u\,\pi_u^{\mathrm{B5}}(j), \qquad \alpha_u = \alpha\,\frac{n_u}{n_u + \kappa}.
+\label{eq:hybrid}
+\end{equation}
+\end{enumerate}
+
+Điểm BPR không giới hạn, còn điểm B5 là cosine trong khoảng [0; 1], nên cộng thẳng thì nhánh có thang lớn hơn thắng. Vì vậy mỗi nhánh đổi điểm sang phân vị $\pi_u$ trong toàn danh mục, tính riêng cho từng người dùng. Thống kê lấy trên toàn danh mục chứ không trên danh sách ứng viên. Nếu lấy trên ứng viên, điểm của cùng một phim đổi theo 99 phim âm đi kèm. \texttt{score()} và \texttt{recommend()} khi đó xếp khác nhau.
+
+Siêu tham số chọn trên validation theo hai bước. Bước 1 chọn cách chuẩn hóa phân vị và $\alpha = 0{,}1$, nDCG@10 validation 0,5161. Bước 2 chọn dạng của $\alpha_u$ trên validation có cắt lịch sử: dạng co rút với $\kappa = 30$. Với $\kappa = 30$, người dùng 1 tương tác có $\alpha_u = 0{,}003$, người dùng 100 tương tác có $\alpha_u = 0{,}077$.
+
+\texttt{recommend()} của hợp đồng chỉ duyệt phim đã gặp lúc huấn luyện. B7 vì vậy mở rộng danh mục ứng viên sang cả phim chưa có trong tập huấn luyện. Câu giải thích lấy từ nhánh đóng góp nhiều hơn vào điểm. Phim mới dùng câu của B5, thêm tiền tố ``Phim mới, chưa ai đánh giá''.
 
 \section{Tổng hợp các loại giải thích}
 
@@ -593,40 +572,172 @@ B7, B9 & Theo nhánh & Câu của nhánh đóng góp nhiều hơn vào điểm\\
 \end{tabularx}
 \end{table}
 
-\section{Chi phí tính toán}
+\section{Ví dụ câu giải thích thật}
 
-Bảng~\ref{tab:chiphi} ghi thời gian huấn luyện trên tập huấn luyện, đo trong cùng lần chạy của \texttt{scripts/exp\_lightgcn.py}. Thời gian khai phá của B6 lấy từ \texttt{scripts/exp\_rules.py}. Mọi mô hình chạy trên CPU.
+Hai cách giải thích có thể nêu hai danh sách phim khác nhau cho cùng một gợi ý. Bảng~\ref{tab:vidu} trích câu thật do \texttt{explain()} sinh ra, tên phim viết gọn.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Thời gian huấn luyện trên tập huấn luyện}
-\label{tab:chiphi}
-\begin{tabular}{lr}
+\caption{Ví dụ câu giải thích thật}
+\label{tab:vidu}
+\begin{tabularx}{\textwidth}{llY}
 \toprule
-\textbf{Mô hình} & \textbf{Giây}\\
+\textbf{Mô hình} & \textbf{Gợi ý} & \textbf{Câu giải thích}\\
 \midrule
-B0-Popularity & 0\\
-B1-ItemKNN & 3\\
-B3-MF implicit & 8\\
-B4-BPR & 32\\
-B6-Rules (khai phá luật) & 218\\
-B8-LightGCN & 376\\
+B1 & Aliens (1986) & Vì bạn đã đánh giá 48 phim tương tự (gần nhất: Alien, The Terminator, Star Wars V)\\
+B2 & Aliens (1986) & 19 người có sở thích giống bạn đã đánh giá phim này\\
+B3 & Army of Darkness (1993) & Vì bạn đã xem Highlander, Labyrinth, Stargate\\
+B1 & Army of Darkness (1993) & Vì bạn đã đánh giá 30 phim tương tự (gần nhất: RoboCop, Labyrinth, Alien)\\
+B5 & Happy Feet Two (2011) & Vì bạn hay xem phim có: George Miller, Robin Williams, thập niên 2010 (giống nhất: Mad Max: Fury Road, Good Will Hunting)\\
+B6 & Alice in Wonderland (1951) & Người chấm The Rescuers (1977) trong cùng một phiên thường chấm cả phim này (độ tin cậy 77\%, 10 phiên)\\
+B7 & Jack Reacher: Never Go Back (2016) & Phim mới, chưa ai đánh giá. Vì bạn hay xem phim có: Edward Zwick, investigation, intense\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-B8 chậm hơn BPR khoảng 12 lần. B6 khai phá lại ở mỗi lần \texttt{fit()}. Hai thao tác \texttt{rescore} và \texttt{fold\_in} chỉ đổi cách chấm điểm hoặc nạp lịch sử mới, không khai phá lại.
+Xét cùng gợi ý Army of Darkness cho người dùng 1. MF nêu ba phim đóng góp nhiều nhất vào điểm, ItemKNN nêu ba láng giềng gần nhất. Hai danh sách chỉ chung Labyrinth. Ví dụ của B5 cho thấy hệ quả của trọng số đạo diễn bằng 4: Happy Feet Two được gợi ý vì cùng đạo diễn George Miller với Mad Max: Fury Road, dù hai phim khác thể loại. Câu giải thích làm lộ ra điều này.
 
 \section*{Kết chương}
-Chín bậc dùng chung một hợp đồng. Mỗi bậc thêm một ý tưởng: nén ma trận, xếp theo cặp, nội dung, phiên, lai ghép, đồ thị. B9 chọn giữa ba thành phần của B7 theo số phim người dùng đã chấm. Chương sau mô tả cách đo các bậc này.
+Năm kỹ thuật bổ sung cho nhau. Độ phổ biến phục vụ người chưa có lịch sử, BPR phục vụ người ít lịch sử, lai ghép phục vụ người đủ lịch sử. Nội dung chấm điểm phim chưa ai xem, Item-KNN tìm phim tương tự. Mỗi kỹ thuật có câu giải thích riêng, và hệ dùng câu của nhánh đóng góp nhiều hơn vào điểm.
 
-% ================================================================ CHƯƠNG 4
-\chapter{Thiết lập thí nghiệm và độ đo}
-\label{ch:thietlap}
+% ================================================================ CHƯƠNG 5
+\chapter{Sản phẩm demo}
+\label{ch:sanpham}
 
 \section*{Tổng quan}
-Chương này mô tả phép chia dữ liệu, cách chọn siêu tham số, độ đo, kiểm định và các thí nghiệm.
+Chương này mô tả giao diện, API, kịch bản sử dụng và kiểm thử của hệ gợi ý demo. Mục cuối giới thiệu web demo đối chiếu mô hình, một công cụ đánh giá nội bộ tách khỏi sản phẩm.
+
+\section{Giao diện}
+
+Sản phẩm chạy bằng lệnh \texttt{python -m recsys.serve} và mở ở cổng 8000. Trang web chỉ có một trang, lấy dữ liệu qua API ở Mục~\ref{sec:api}. Bảng~\ref{tab:giaodien} cho biết mỗi chức năng ở Mục~\ref{sec:muctieu} hiện ra ở đâu trên trang.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Bảy chức năng của hệ trên trang web}
+\label{tab:giaodien}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\textbf{Chức năng} & \textbf{Trên trang web}\\
+\midrule
+Gợi ý cho người đã có lịch sử & Gõ mã người dùng. Lưới 10 gợi ý, mỗi thẻ ghi nhánh và câu giải thích\\
+Gợi ý cho người mới & Nút ``Tạo người dùng mới''. Gợi ý đầu là danh sách phổ biến\\
+Cập nhật khi chấm thêm phim & Ô ``Chấm phim đã xem'' và nút sao trên thẻ gợi ý. Phim vừa chấm biến khỏi lưới\\
+Đưa phim chưa ai đánh giá lên & Thẻ phim ghi nhánh ``nội dung (phim mới)''\\
+Giải thích từng gợi ý & Câu dưới mỗi thẻ. Đầu trang ghi tình huống và lý do chọn kỹ thuật\\
+Tìm phim tương tự & Nút ``phim tương tự'' trên thẻ, ngăn bên phải hiện 10 phim tương tự kèm độ giống\\
+Xem chi tiết một phim & Bấm tên phim, mở trang riêng: ảnh bìa, đạo diễn, diễn viên, tóm tắt, số đánh giá, phim tương tự, điểm đã chấm hoặc lý do hệ gợi ý phim này\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đầu trang ghi mã người dùng, nhãn tình huống và số đánh giá. Nó cũng ghi người đó đang dùng vector đã huấn luyện hay fold-in, cùng thời gian trả lời tính bằng mili giây. Thanh trên cùng ghi số đánh giá, số người dùng, thời điểm huấn luyện và ngưỡng $N_{\mathrm{it}}$. Trình duyệt nhớ người dùng vừa dùng, nên tải lại trang thì hệ mở lại đúng người đó.
+
+\section{API}
+\label{sec:api}
+
+API nhận và trả JSON. Thân yêu cầu chấm phim có dạng \texttt{\{"ratings": [\{"item\_id": 318, "rating": 5\}]\}}. Bảng~\ref{tab:api} liệt kê các đường dẫn.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các đường dẫn của API}
+\label{tab:api}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\textbf{Đường dẫn} & \textbf{Chức năng}\\
+\midrule
+\texttt{GET /api/users/<id>/recommendations?k=10} & Gợi ý kèm tình huống, lý do chọn mô hình, nhánh và câu giải thích\\
+\texttt{POST /api/users} & Tạo người dùng mới, có thể kèm đánh giá ban đầu\\
+\texttt{POST /api/users/<id>/ratings} & Chấm thêm phim, trả gợi ý mới\\
+\texttt{GET /api/users/<id>/history} & Đánh giá của người dùng\\
+\texttt{POST /api/recommend} & Gợi ý cho khách, không ghi lại gì\\
+\texttt{GET /api/movies/<id>/similar} & Phim tương tự\\
+\texttt{GET /api/movies/<id>?user=} & Chi tiết phim; có \texttt{user} thì thêm điểm đã chấm hoặc câu giải thích\\
+\texttt{GET /api/movies/search?q=} & Tìm phim theo tên\\
+\texttt{GET /api/health} & Lần huấn luyện, số đánh giá, ngưỡng $N_{\mathrm{it}}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi gợi ý trả về ghi rõ tình huống (\texttt{moi}, \texttt{it}, \texttt{du}) và nhánh chấm điểm (\texttt{pho\_bien}, \texttt{bpr}, \texttt{tron}, \texttt{noi\_dung}). Người dùng và lập trình viên vì vậy biết gợi ý đến từ mô hình nào.
+
+\section{Kịch bản sử dụng}
+
+Một người dùng đi qua cả ba tình huống khi chấm dần nhiều phim. Bảng~\ref{tab:kichban} trích gợi ý thật cho người dùng 1 ở ba mức lịch sử, lấy từ \texttt{scripts/exp\_policy.py}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Gợi ý đầu danh sách cho người dùng 1 ở ba tình huống}
+\label{tab:kichban}
+\begin{tabularx}{\textwidth}{lllY}
+\toprule
+\textbf{Lịch sử} & \textbf{Nhánh} & \textbf{Gợi ý} & \textbf{Câu giải thích}\\
+\midrule
+0 & \texttt{pho\_bien} & Forrest Gump (1994) & Bạn chưa có lịch sử xem. Phim phổ biến, 328 người đã đánh giá\\
+3 & \texttt{bpr} & Jurassic Park (1993) & Giống các phim bạn đã xem: Back to the Future Part III, Tombstone, ¡Three Amigos!\\
+231 & \texttt{tron} & Back to the Future Part II (1989) & Giống các phim bạn đã xem: Back to the Future Part III, Indiana Jones and the Temple of Doom, Back to the Future\\
+231 & \texttt{tron} & Aliens (1986) & Giống các phim bạn đã xem: Alien, The Terminator, Star Wars V\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở 0 tương tác, mọi người dùng nhận cùng danh sách phổ biến. Ở 3 tương tác, BPR cá nhân hóa danh sách. Ba gợi ý đầu dùng chung một câu giải thích vì lịch sử chỉ có ba phim. Ở 231 tương tác, mỗi gợi ý nêu một nhóm phim khác nhau trong lịch sử.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{hinh/serve-trang-chu.png}{%
+  \includegraphics[width=0.85\textwidth]{hinh/serve-trang-chu.png}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\small Chèn ảnh chụp trang web của sản phẩm vào \texttt{hinh/serve-trang-chu.png}}}%
+}
+\caption{Trang web của sản phẩm: gợi ý kèm tình huống và câu giải thích}
+\label{fig:serve}
+\end{figure}
+
+\section{Kiểm thử và độ trễ}
+
+Kho mã có 318 test tự động, chạy hết trong 11,8 giây trong lần chạy ngày 19/12/2026. Test dùng dữ liệu đồ chơi, không đọc MovieLens và không gọi mạng. Chúng chốt độ đo, phép chia, khoảng tin cậy, metadata, từng mô hình, web demo và sản phẩm. GitHub Actions chạy toàn bộ test trên Ubuntu và Windows mỗi lần đẩy lên nhánh \texttt{main} hoặc mở pull request.
+
+Độ trễ đã đo là thời gian một lần fold-in (Bảng~\ref{tab:foldin}). Trung vị là 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ; p95 tối đa 76 ms. Chưa có số liệu về độ trễ qua HTTP và về khả năng chịu tải.
+
+Để ba máy chạy ra cùng kết quả, nhóm cài thư viện từ \texttt{requirements-lock.txt} ghim đủ cả gói kéo theo. Mỗi bảng số trong \texttt{reports/} có file \texttt{.meta.json} ghi seed, commit và phiên bản thư viện. Trường \texttt{git\_dirty} bằng \texttt{true} nghĩa là số chưa tái tạo được từ commit ghi trong file.
+
+\section{Công cụ đánh giá: web demo đối chiếu mô hình}
+\label{sec:demo}
+
+Web demo (\texttt{python -m recsys.web}, cổng 5000) phục vụ việc đối chiếu chín mô hình trên tập kiểm tra, không phải người dùng cuối. Demo huấn luyện chín mô hình trên tập huấn luyện của lần chia \texttt{seed = 42} và ghi cache khoảng 390 MB. Theo lần đo ngày 25/11/2026, lần khởi động đầu mất khoảng 16 phút, phần lớn cho B6 và B8. Từ lần thứ hai, server khởi động trong 8 giây.
+
+Demo có bốn trang:
+\begin{itemize}
+\item Trang người dùng: lịch sử trong tập huấn luyện, phim kiểm tra bị giấu, và top-10 của từng mô hình kèm câu giải thích. Gợi ý trúng phim kiểm tra được tô màu, kèm hạng của phim kiểm tra theo cả hai giao thức.
+\item Trang so sánh: top-10 của mọi mô hình cạnh nhau cho cùng một người dùng.
+\item Trang người dùng mới: tìm phim, chấm điểm, nhận gợi ý. B0, B1, B2, B5 huấn luyện lại trên tập huấn luyện cộng các phim đã chọn, tổng khoảng 6 giây. B6 giữ luật đã khai phá và chỉ nạp lịch sử mới.
+\item Trang chủ: danh sách người dùng và chín mô hình kèm cách mỗi mô hình xử lý người dùng mới.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{hinh/web-so-sanh.png}{%
+  \includegraphics[width=0.85\textwidth]{hinh/web-so-sanh.png}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\small Chèn ảnh chụp trang so sánh của web demo vào \texttt{hinh/web-so-sanh.png}}}%
+}
+\caption{Trang so sánh của web demo: top-10 của chín mô hình cho cùng một người dùng}
+\label{fig:demo}
+\end{figure}
+
+\section*{Kết chương}
+Sản phẩm demo có đủ bảy chức năng đặt ra ở Chương 1, dùng được qua trang web và API JSON. Người dùng mới được phục vụ bằng fold-in trong 8 đến 46 ms. Đánh giá mới được ghi lại để gộp vào lần huấn luyện sau. Web demo đối chiếu mô hình tách riêng, chỉ dùng để đánh giá.
+
+% ================================================================ CHƯƠNG 6
+\chapter{Đánh giá và căn cứ chọn kỹ thuật}
+\label{ch:danhgia}
+
+\section*{Tổng quan}
+Chương này trình bày cách nhóm đo các kỹ thuật và các kết quả làm căn cứ cho thiết kế của hệ. Phần đầu mô tả giao thức, độ đo và kiểm định. Phần sau trả lời ba câu hỏi thiết kế ở Chương 1. Câu nào trích bảng chính đều ghi kèm giao thức lấy mẫu.
 
 \section{Chia dữ liệu theo thời gian}
 \label{sec:chia}
@@ -713,6 +824,8 @@ Nhóm ghép cặp vì hai mô hình đo trên cùng người dùng, và người
 
 \section{Kiểm tra khung đo bằng mô hình ngẫu nhiên}
 
+\textbf{Random} chấm mỗi phim bằng một số ngẫu nhiên, gieo theo cặp (seed, mã người dùng). Random dùng để kiểm tra khung đo. Với 1 phim đúng trong 100 ứng viên, kỳ vọng lý thuyết là recall@10 bằng 0,10 và AUC bằng 0,50. Ban đầu mô hình gieo bằng \texttt{seed + user\_id}. Khi đó người dùng $u$ ở seed 1 dùng đúng luồng số của người dùng $u+1$ ở seed 0. Lỗi này làm AUC 0,5258 lặp lại ở mọi seed, trông giống khung đo sai; nhóm sửa thành gieo theo cặp.
+
 Trước mọi so sánh, nhóm chạy B0-Random qua 10 seed. Kỳ vọng lý thuyết là recall@10 bằng 0,10 và AUC bằng 0,50. Bảng~\ref{tab:random} cho kết quả; cả hai số khớp kỳ vọng. Nếu sau này sửa mã đo mà hai số này lệch, lỗi nằm ở khung đo chứ không ở mô hình.
 
 \begin{table}[H]
@@ -767,17 +880,7 @@ Bảng~\ref{tab:thinghiem} liệt kê các script, câu hỏi mỗi script trả
 
 Cấu hình của mọi mô hình được chọn trên validation. Tuy vậy, tập kiểm tra đã được xem nhiều lần trong quá trình phát triển, nên kết quả trên nó mang tính thăm dò.
 
-\section*{Kết chương}
-Giao thức chính là leave-one-out theo thời gian với 99 phim âm. Siêu tham số chọn trên validation, chênh lệch kèm khoảng tin cậy ghép cặp. Ba điều kiện đo thêm là bỏ lấy mẫu, người dùng ít lịch sử và phim chưa ai đánh giá.
-
-% ================================================================ CHƯƠNG 5
-\chapter{Kết quả}
-\label{ch:ketqua}
-
-\section*{Tổng quan}
-Chương này trình bày bảng chính và kết quả trên toàn danh mục. Các mục sau phân tích theo nhóm người dùng, người dùng mới, phim mới, độ phủ, B8, B9 và câu giải thích. Câu nào trích bảng chính đều ghi kèm giao thức lấy mẫu.
-
-\section{Bảng chính}
+\section{Người dùng đủ lịch sử: bảng chính}
 \label{sec:bangchinh}
 
 Bảng~\ref{tab:chinh} đặt mười mô hình trên cùng 610 người dùng kiểm tra, giao thức 1 phim đúng cộng 99 phim âm lấy mẫu.
@@ -921,86 +1024,7 @@ Chỉ chênh lệch với Popularity còn có ý nghĩa ở giao thức này. MF
 
 B5 thua Popularity 0,103 khi lấy mẫu nhưng hòa trên toàn danh mục (+0,009, CI chứa 0). Đây là trường hợp lấy mẫu đổi thứ hạng của một cặp mô hình, đúng loại sai lệch mà Krichene và Rendle mô tả~\cite{krichene2020sampled}.
 
-\section{AUC ở giao thức này}
-\label{sec:auc}
-
-AUC ở giao thức lấy mẫu chủ yếu đo việc mô hình có chấm được phim đúng hay không. Cả ba cặp so sánh AUC giữa B0, B1, B2 đều có khoảng tin cậy chứa 0. Bảng~\ref{tab:auc} tách AUC theo việc phim đúng có điểm hay bị $-\infty$.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Tách AUC theo việc phim đúng có điểm hay không (lấy mẫu)}
-\label{tab:auc}
-\begin{tabular}{lrrr}
-\toprule
-\textbf{Mô hình} & \textbf{Phim đúng bị $-\infty$} & \textbf{AUC khi có điểm} & \textbf{AUC khi $-\infty$}\\
-\midrule
-B0-Popularity & 3,8\% (23/610) & 0,8640 & 0,0011\\
-B1-ItemKNN & 23,0\% (140/610) & 0,9624 & 0,4037\\
-B2-UserKNN & 18,7\% (114/610) & 0,9374 & 0,3681\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Khi phim đúng có điểm, AUC là 0,86 đến 0,96. Khi phim đúng bị $-\infty$, AUC tụt xuống 0,00 đến 0,40. ItemKNN để 81,2\% ứng viên ở $-\infty$, UserKNN 71,8\%, còn MF, BPR, B8 chỉ 0,3\%. Với $k = 40$, ItemKNN không chấm được 29\% phim đúng và AUC thua UserKNN có ý nghĩa; với $k = 80$ thì hết. AUC vì vậy phụ thuộc vào $k$ nhiều hơn vào chất lượng xếp hạng.
-
-So AUC chỉ hợp lệ giữa các mô hình chấm được gần hết ứng viên. B4, B8 hơn MF khoảng 0,025 AUC. B7 hơn BPR +0,031 AUC, phần lớn nhờ 23 người dùng có phim kiểm tra mới. Bỏ nhóm đó, chênh lệch còn +0,0057, CI [+0,0041; +0,0075].
-
-\section{Theo nhóm người dùng}
-\label{sec:nhom}
-
-Bảng~\ref{tab:nhom} chia 610 người dùng thành 3 nhóm theo phân vị số tương tác trong tập huấn luyện, mỗi nhóm khoảng 200 người. Nhóm thưa nhất vẫn có ít nhất 19 tương tác, nên đây không phải phân tích cold-start.
-
-\begin{table}[H]
-\centering
-\small
-\caption{nDCG@10 theo nhóm người dùng, lấy mẫu}
-\label{tab:nhom}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrl}
-\toprule
-\textbf{Số tương tác} & \textbf{Người} & \textbf{Popularity} & \textbf{ItemKNN} & \textbf{UserKNN} & \textbf{ItemKNN $-$ UserKNN}\\
-\midrule
-19-44 & 209 & 0,4181 & 0,5612 & 0,5043 & +0,057 [+0,016; +0,096]\\
-45-126 & 198 & 0,3989 & 0,5321 & 0,4695 & +0,063 [+0,028; +0,098]\\
-127-2.697 & 203 & 0,2591 & 0,3337 & 0,2892 & +0,045 [+0,015; +0,076]\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-ItemKNN hơn UserKNN có ý nghĩa ở cả ba nhóm, Popularity thấp nhất ở mọi nhóm. Mọi mô hình đều kém nhất ở nhóm nhiều lịch sử nhất. Độ khó của người dùng nhiều lịch sử vì vậy là tính chất của dữ liệu, không riêng của một mô hình.
-
-Bản đầu của bảng này có nhóm ``5-20 tương tác''. Nhóm đó thực chất là 29 người dùng có 19 hoặc 20 tương tác. UserKNN $-$ ItemKNN trong nhóm là +0,028, CI [\am0,090; +0,159], tức nhiễu. Kết luận ``UserKNN tốt hơn ở người dùng ít lịch sử'' rút từ bản đó đã bị bỏ.
-
-\section{Hai chế độ chấm điểm}
-\label{sec:chedo}
-
-Công thức dự đoán rating xếp hạng kém hơn công thức tổng độ tương đồng. Bảng~\ref{tab:chedo} so hai chế độ của KNN.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Hai chế độ chấm điểm của KNN, lấy mẫu}
-\label{tab:chedo}
-\begin{tabular}{lrrrr}
-\toprule
-\textbf{Mô hình} & \textbf{recall@10} & \textbf{nDCG@10} & \textbf{MRR} & \textbf{coverage@10}\\
-\midrule
-ItemKNN \texttt{sum} & 0,6803 & 0,4761 & 0,4225 & 0,0749\\
-ItemKNN \texttt{weighted} & 0,5787 & 0,2651 & 0,1872 & 0,2859\\
-UserKNN \texttt{sum} & 0,6443 & 0,4214 & 0,3647 & 0,0288\\
-UserKNN \texttt{weighted} & 0,4525 & 0,2089 & 0,1604 & 0,1138\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\texttt{weighted} giảm 44-50\% nDCG@10 nhưng phủ danh mục gấp 3,8 đến 4 lần. Phép chia cho $\sum \mathrm{sim}$ xóa tín hiệu ``có bao nhiêu bằng chứng''. Một phim ít người biết có đúng một láng giềng rất giống khi đó được xếp ngang phim nổi tiếng có ba mươi láng giềng.
-
-MF explicit lặp lại bài học này: nDCG@10 0,2592, thấp hơn Popularity 0,100, CI [0,073; 0,126] khi lấy mẫu. Explicit chỉ nhìn các ô đã đánh giá, nên không biết phim nào được nhiều người xem. Chế độ explicit vẫn dùng được nếu đề bài cần dự đoán rating.
-
-Số láng giềng $k$ cho đường cong phẳng từ 40 trở đi. Trên tập kiểm tra, $k = 80$ hơn $k = 40$ +0,007 nDCG@10, CI [\am0,006; +0,021], tức nhiễu. Độ phủ giảm đều khi $k$ tăng: ở $k = 5$ coverage@10 của ItemKNN là 0,0951, ở $k = 160$ là 0,0735. Nhiều láng giềng thì nhiều đồng thuận, tức phim phổ biến.
-
-\section{Người dùng mới}
+\section{Người dùng mới và ít lịch sử}
 \label{sec:usermoi}
 
 Mô hình tốt nhất đổi theo độ dài lịch sử. Bảng~\ref{tab:usermoi} cho nDCG@10 khi cắt lịch sử của từng 1/4 số người dùng, đo trên đủ 610 người, giao thức lấy mẫu. Hình~\ref{fig:usermoi} vẽ sáu mô hình chính.
@@ -1134,32 +1158,7 @@ Bias $b_i$ của BPR có Spearman 0,949 với số lượt đánh giá, tức BP
 
 B7 đưa phim mới lên giao diện. 26 trong 41 phim chưa ai đánh giá lọt vào top-10 của ít nhất một người dùng. Phim mới chiếm 2,07\% số chỗ trong top-10, trong khi chỉ là 0,4\% danh mục, tức gấp khoảng 5 lần tỉ lệ của chúng. B0 đến B5 không đưa được phim nào trong số đó lên, vì \texttt{recommend()} của hợp đồng chỉ duyệt phim có trong tập huấn luyện. Nguyên nhân của tỉ lệ gấp 5 lần chưa được đo.
 
-\section{Đóng góp của đồ thị trong LightGCN}
-\label{sec:dothi}
-
-So với B4 đã chỉnh riêng, đồ thị chỉ thêm 0,022 nDCG@10 ở $K = 4$. Bảng~\ref{tab:dothi} huấn luyện LightGCN với $K$ từ 0 đến 4, cùng tốc độ học, điều chuẩn và 300 epoch.
-
-\begin{table}[H]
-\centering
-\small
-\caption{nDCG@10 theo số lớp lan truyền $K$, lấy mẫu}
-\label{tab:dothi}
-\begin{tabular}{rrrll}
-\toprule
-$K$ & \textbf{Validation} & \textbf{Kiểm tra} & \textbf{$K$ $-$ ($K = 0$)} & \textbf{$K$ $-$ B4-BPR}\\
-\midrule
-0 & 0,4218 & 0,4299 & & \am0,0587 [\am0,0792; \am0,0382]\\
-1 & 0,4737 & 0,4748 & +0,0448 [+0,0283; +0,0620] & \am0,0139 [\am0,0324; +0,0045]\\
-2 & 0,4922 & 0,4959 & +0,0660 [+0,0479; +0,0838] & +0,0073 [\am0,0093; +0,0237]\\
-3 & 0,5054 & 0,5023 & +0,0724 [+0,0531; +0,0916] & +0,0137 [\am0,0024; +0,0296]\\
-4 & 0,5077 & 0,5112 & +0,0813 [+0,0616; +0,1008] & +0,0225 [+0,0062; +0,0378]\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-nDCG@10 tăng đều theo $K$ trên cả validation và kiểm tra. Nhóm không đọc +0,081 là phần đóng góp của đồ thị. $K = 0$ đạt đỉnh validation 0,4492 ở 100 epoch rồi giảm còn 0,4218 ở 300 epoch, nên dòng $K = 0$ là mô hình đã học quá lâu. Ở $K$ từ 1 đến 3, chênh lệch với B4 là nhiễu.
-
-\section{Sản phẩm B9}
+\section{Chọn ngưỡng và fold-in}
 \label{sec:kq-b9}
 
 \textbf{Chọn ngưỡng.} Bảng~\ref{tab:nit} chọn $N_{\mathrm{it}}$ trên validation. Tiêu chí là trung bình nDCG@10 của 5 kịch bản: cắt còn 1, 3, 5, 10 tương tác và lịch sử đầy đủ.
@@ -1209,31 +1208,52 @@ $N_{\mathrm{it}} = 10$, 20, 50 chênh nhau dưới 0,0003, nên việc có ngư�
 
 Dòng ``đầy đủ'' không so được: mô hình dùng cho fold-in thiếu 1/4 số người dùng, tức khoảng 25\% dữ liệu. Đối chứng công bằng là fold-in lịch sử đầy đủ trên chính mô hình đã học người dùng đó. Fold-in được 0,5250, vector đã huấn luyện được 0,5215. Chênh lệch +0,0035, CI [\am0,0057; +0,0119], tức nhiễu. Ở 1 và 3 tương tác, fold-in hơn huấn luyện lại có ý nghĩa; nhóm chưa kiểm nguyên nhân.
 
-\section{Câu giải thích}
+\section{Các kỹ thuật đã thử nhưng không dùng}
+\label{sec:khongdung}
 
-Hai cách giải thích có thể nêu hai danh sách phim khác nhau cho cùng một gợi ý. Bảng~\ref{tab:vidu} trích câu thật do \texttt{explain()} sinh ra, viết lại có dấu.
+Bốn mô hình được cài và đo nhưng không vào hệ. Bảng~\ref{tab:khongdung} tóm tắt lý do, mô tả chi tiết ở Phụ lục~\ref{ch:phuluc}.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Ví dụ câu giải thích thật}
-\label{tab:vidu}
-\begin{tabularx}{\textwidth}{llY}
+\caption{Bốn kỹ thuật không đưa vào hệ và lý do}
+\label{tab:khongdung}
+\begin{tabularx}{\textwidth}{lY}
 \toprule
-\textbf{Mô hình} & \textbf{Gợi ý} & \textbf{Câu giải thích}\\
+\textbf{Kỹ thuật} & \textbf{Lý do không dùng}\\
 \midrule
-B1 & Aliens (1986) & Vì bạn đã đánh giá 48 phim tương tự (gần nhất: Alien, The Terminator, Star Wars V)\\
-B2 & Aliens (1986) & 19 người có sở thích giống bạn đã đánh giá phim này\\
-B3 & Army of Darkness (1993) & Vì bạn đã xem Highlander, Labyrinth, Stargate\\
-B1 & Army of Darkness (1993) & Vì bạn đã đánh giá 30 phim tương tự (gần nhất: RoboCop, Labyrinth, Alien)\\
-B5 & Happy Feet Two (2011) & Vì bạn hay xem phim có: George Miller, Robin Williams, thập niên 2010 (giống nhất: Mad Max: Fury Road, Good Will Hunting)\\
-B6 & Alice in Wonderland (1951) & Người chấm The Rescuers (1977) trong cùng một phiên thường chấm cả phim này (độ tin cậy 77\%, 10 phiên)\\
-B7 & Jack Reacher: Never Go Back (2016) & Phim mới, chưa ai đánh giá. Vì bạn hay xem phim có: Edward Zwick, investigation, intense\\
+B2-UserKNN & Kém Item-KNN 0,055 nDCG@10 khi lấy mẫu, và kém ở cả ba nhóm người dùng (Bảng~\ref{tab:nhom}). Với 1 tương tác, không có láng giềng nào, nDCG@10 chỉ 0,044\\
+B3-MF (ALS) & Hòa BPR về nDCG@10 ở cả hai giao thức. Kém BPR 0,025 về AUC và 0,047 ở 1 tương tác\\
+B6-Rules & Hòa Item-KNN và BPR về nDCG@10. Kém BPR 0,049 ở 1 tương tác. Khai phá lại luật mất 218 giây mỗi lần huấn luyện\\
+B8-LightGCN & Hơn BPR 0,022 khi lấy mẫu, sát ngưỡng, và hòa trên toàn danh mục. Kém BPR 0,029 ở 1 tương tác. Huấn luyện 376 giây, gấp khoảng 12 lần BPR\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Xét cùng gợi ý Army of Darkness cho người dùng 1. MF nêu ba phim đóng góp nhiều nhất vào điểm, ItemKNN nêu ba láng giềng gần nhất. Hai danh sách chỉ chung Labyrinth. Ví dụ của B5 cho thấy hệ quả của trọng số đạo diễn bằng 4: Happy Feet Two được gợi ý vì cùng đạo diễn George Miller với Mad Max: Fury Road, dù hai phim khác thể loại. Câu giải thích làm lộ ra điều này.
+\section{Chi phí tính toán}
+
+Bảng~\ref{tab:chiphi} ghi thời gian huấn luyện trên tập huấn luyện, đo trong cùng lần chạy của \texttt{scripts/exp\_lightgcn.py}. Thời gian khai phá của B6 lấy từ \texttt{scripts/exp\_rules.py}. Mọi mô hình chạy trên CPU.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Thời gian huấn luyện trên tập huấn luyện}
+\label{tab:chiphi}
+\begin{tabular}{lr}
+\toprule
+\textbf{Mô hình} & \textbf{Giây}\\
+\midrule
+B0-Popularity & 0\\
+B1-ItemKNN & 3\\
+B3-MF implicit & 8\\
+B4-BPR & 32\\
+B6-Rules (khai phá luật) & 218\\
+B8-LightGCN & 376\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+B8 chậm hơn BPR khoảng 12 lần. B6 khai phá lại ở mỗi lần \texttt{fit()}. Hai thao tác \texttt{rescore} và \texttt{fold\_in} chỉ đổi cách chấm điểm hoặc nạp lịch sử mới, không khai phá lại.
 
 \section{Thảo luận chung}
 
@@ -1261,170 +1281,33 @@ ItemKNN $-$ UserKNN, AUC & \am0,018, có ý nghĩa & +0,003, nhiễu\\
 \textbf{Mức điểm tuyệt đối.} nDCG@10 khoảng 0,5 ở bảng chính phản ánh giao thức 100 ứng viên. Con số này không đo khả năng tìm phim trong cả danh mục. Trên toàn danh mục, mô hình tốt nhất đạt khoảng 0,04. Các so sánh trong báo cáo vì vậy luôn là so giữa các mô hình trên cùng giao thức.
 
 \section*{Kết chương}
-Khi lấy mẫu, B7 đứng đầu, B8 và MF theo sau. Trên toàn danh mục, các mô hình lọc cộng tác và B7 hòa nhau và cùng hơn Popularity. Mô hình tốt nhất đổi theo tình huống: Popularity ở 0 tương tác, BPR ở 1 tương tác, B7 ở lịch sử đầy đủ, nội dung với phim mới. B9 dựa trên kết quả đó và bằng hoặc hòa mô hình tốt nhất ở mọi mức lịch sử đã đo.
-
-% ================================================================ CHƯƠNG 6
-\chapter{Hệ thống và sản phẩm}
-\label{ch:sanpham}
-
-\section*{Tổng quan}
-Chương này mô tả kiến trúc, API, kịch bản sử dụng và kiểm thử của sản phẩm B9, cùng web demo đối chiếu mô hình.
-
-\section{Kiến trúc}
-
-Sản phẩm nằm trong gói \texttt{recsys/serve/} và chạy bằng lệnh \texttt{python -m recsys.serve}, cổng 8000. Hình~\ref{fig:kientruc} cho thấy hai phần: \texttt{Engine} huấn luyện và lưu mô hình, \texttt{Policy} chọn mô hình theo tình huống, còn ứng dụng Flask nhận yêu cầu.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=1cm, text width=2.7cm, fill=blue!6},
-  db/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, font=\small, minimum height=1.1cm, text width=2.6cm, fill=gray!10},
-  arr/.style={-{Stealth[length=2mm]}, thick},
-  node distance=0.7cm and 0.7cm]
-\node[db] (ml) {MovieLens\\+ TMDB};
-\node[db, below=of ml] (log) {\texttt{danh\_gia\_moi}\\\texttt{.jsonl}};
-\node[box, right=of ml] (eng) {\texttt{Engine}\\huấn luyện B7,\\ItemKNN};
-\node[box, right=of eng] (pol) {\texttt{Policy} (B9)\\chọn mô hình,\\fold-in};
-\node[box, right=of pol] (api) {Flask\\API JSON\\+ trang web};
-\node[box, below=of eng] (cache) {Cache mô hình\\\texttt{data/serve/}};
-\node[box, below=of api, fill=orange!12] (user) {Người dùng,\\trình duyệt};
-\draw[arr] (ml) -- (eng);
-\draw[arr] (log) -- node[sloped,below,font=\scriptsize]{lần khởi động sau} (eng);
-\draw[arr] (eng) -- (cache);
-\draw[arr] (eng) -- (pol);
-\draw[arr] (pol) -- (api);
-\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick] (api) -- (user);
-\draw[arr] (api.east) -- ++(0.4,0) |- ([yshift=-0.6cm]log.south) node[pos=0.75,below,font=\scriptsize]{đánh giá mới} -- (log.south);
-\end{tikzpicture}
-\caption{Kiến trúc sản phẩm}
-\label{fig:kientruc}
-\end{figure}
-
-Khác web demo ở Mục~\ref{sec:demo}, sản phẩm huấn luyện trên toàn bộ 100.836 đánh giá, không giấu phim kiểm tra. Huấn luyện B7 trên toàn bộ dữ liệu mất khoảng 20 giây ở lần khởi động đầu (\texttt{Engine.build}); các lần sau nạp từ cache. Đánh giá mới ghi vào \texttt{data/serve/danh\_gia\_moi.jsonl} và được gộp vào dữ liệu huấn luyện ở lần khởi động sau. Tham số \texttt{--rebuild} bỏ cache và huấn luyện lại.
-
-Phim tương tự lấy láng giềng của Item-KNN. Phim chưa ai đánh giá không có láng giềng, nên lùi về cosine nội dung của B5.
-
-\section{API}
-
-API nhận và trả JSON. Thân yêu cầu chấm phim có dạng \texttt{\{"ratings": [\{"item\_id": 318, "rating": 5\}]\}}. Bảng~\ref{tab:api} liệt kê các đường dẫn.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Các đường dẫn của API}
-\label{tab:api}
-\begin{tabularx}{\textwidth}{lY}
-\toprule
-\textbf{Đường dẫn} & \textbf{Chức năng}\\
-\midrule
-\texttt{GET /api/users/<id>/recommendations?k=10} & Gợi ý kèm tình huống, lý do chọn mô hình, nhánh và câu giải thích\\
-\texttt{POST /api/users} & Tạo người dùng mới, có thể kèm đánh giá ban đầu\\
-\texttt{POST /api/users/<id>/ratings} & Chấm thêm phim, trả gợi ý mới\\
-\texttt{GET /api/users/<id>/history} & Đánh giá của người dùng\\
-\texttt{POST /api/recommend} & Gợi ý cho khách, không ghi lại gì\\
-\texttt{GET /api/movies/<id>/similar} & Phim tương tự\\
-\texttt{GET /api/movies/search?q=} & Tìm phim theo tên\\
-\texttt{GET /api/health} & Lần huấn luyện, số đánh giá, ngưỡng $N_{\mathrm{it}}$\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Mỗi gợi ý trả về ghi rõ tình huống (\texttt{moi}, \texttt{it}, \texttt{du}) và nhánh chấm điểm (\texttt{pho\_bien}, \texttt{bpr}, \texttt{tron}, \texttt{noi\_dung}). Người dùng và lập trình viên vì vậy biết gợi ý đến từ mô hình nào.
-
-\section{Kịch bản sử dụng}
-
-Một người dùng đi qua cả ba tình huống khi chấm dần nhiều phim. Bảng~\ref{tab:kichban} trích gợi ý thật cho người dùng 1 ở ba mức lịch sử, lấy từ \texttt{scripts/exp\_policy.py}.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Gợi ý đầu danh sách cho người dùng 1 ở ba tình huống}
-\label{tab:kichban}
-\begin{tabularx}{\textwidth}{lllY}
-\toprule
-\textbf{Lịch sử} & \textbf{Nhánh} & \textbf{Gợi ý} & \textbf{Câu giải thích}\\
-\midrule
-0 & \texttt{pho\_bien} & Forrest Gump (1994) & Bạn chưa có lịch sử xem. Phim phổ biến, 328 người đã đánh giá\\
-3 & \texttt{bpr} & Jurassic Park (1993) & Giống các phim bạn đã xem: Back to the Future Part III, Tombstone, ¡Three Amigos!\\
-231 & \texttt{tron} & Back to the Future Part II (1989) & Giống các phim bạn đã xem: Back to the Future Part III, Indiana Jones and the Temple of Doom, Back to the Future\\
-231 & \texttt{tron} & Aliens (1986) & Giống các phim bạn đã xem: Alien, The Terminator, Star Wars V\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Ở 0 tương tác, mọi người dùng nhận cùng danh sách phổ biến. Ở 3 tương tác, BPR cá nhân hóa danh sách. Ba gợi ý đầu dùng chung một câu giải thích vì lịch sử chỉ có ba phim. Ở 231 tương tác, mỗi gợi ý nêu một nhóm phim khác nhau trong lịch sử.
-
-\begin{figure}[H]
-\centering
-\IfFileExists{hinh/serve-trang-chu.png}{%
-  \includegraphics[width=0.85\textwidth]{hinh/serve-trang-chu.png}%
-}{%
-  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\small Chèn ảnh chụp trang web của sản phẩm vào \texttt{hinh/serve-trang-chu.png}}}%
-}
-\caption{Trang web của sản phẩm: gợi ý kèm tình huống và câu giải thích}
-\label{fig:serve}
-\end{figure}
-
-\section{Web demo đối chiếu mô hình}
-\label{sec:demo}
-
-Web demo (\texttt{python -m recsys.web}, cổng 5000) phục vụ việc đối chiếu chín mô hình trên tập kiểm tra, không phải người dùng cuối. Demo huấn luyện chín mô hình trên tập huấn luyện của lần chia \texttt{seed = 42} và ghi cache khoảng 390 MB. Theo lần đo ngày 25/11/2026, lần khởi động đầu mất khoảng 16 phút, phần lớn cho B6 và B8. Từ lần thứ hai, server khởi động trong 8 giây.
-
-Demo có bốn trang:
-\begin{itemize}
-\item Trang người dùng: lịch sử trong tập huấn luyện, phim kiểm tra bị giấu, và top-10 của từng mô hình kèm câu giải thích. Gợi ý trúng phim kiểm tra được tô màu, kèm hạng của phim kiểm tra theo cả hai giao thức.
-\item Trang so sánh: top-10 của mọi mô hình cạnh nhau cho cùng một người dùng.
-\item Trang người dùng mới: tìm phim, chấm điểm, nhận gợi ý. B0, B1, B2, B5 huấn luyện lại trên tập huấn luyện cộng các phim đã chọn, tổng khoảng 6 giây. B6 giữ luật đã khai phá và chỉ nạp lịch sử mới.
-\item Trang chủ: danh sách người dùng và chín mô hình kèm cách mỗi mô hình xử lý người dùng mới.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\IfFileExists{hinh/web-so-sanh.png}{%
-  \includegraphics[width=0.85\textwidth]{hinh/web-so-sanh.png}%
-}{%
-  \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering\small Chèn ảnh chụp trang so sánh của web demo vào \texttt{hinh/web-so-sanh.png}}}%
-}
-\caption{Trang so sánh của web demo: top-10 của chín mô hình cho cùng một người dùng}
-\label{fig:demo}
-\end{figure}
-
-\section{Kiểm thử và độ trễ}
-
-Kho mã có 318 test tự động, chạy hết trong 11,8 giây trong lần chạy ngày 19/12/2026. Test dùng dữ liệu đồ chơi, không đọc MovieLens và không gọi mạng. Chúng chốt độ đo, phép chia, khoảng tin cậy, metadata, từng mô hình, web demo và sản phẩm. GitHub Actions chạy toàn bộ test trên Ubuntu và Windows mỗi lần đẩy lên nhánh \texttt{main} hoặc mở pull request.
-
-Độ trễ đã đo là thời gian một lần fold-in (Bảng~\ref{tab:foldin}). Trung vị là 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ; p95 tối đa 76 ms. Chưa có số liệu về độ trễ qua HTTP và về khả năng chịu tải.
-
-Để ba máy chạy ra cùng kết quả, nhóm cài thư viện từ \texttt{requirements-lock.txt} ghim đủ cả gói kéo theo. Mỗi bảng số trong \texttt{reports/} có file \texttt{.meta.json} ghi seed, commit và phiên bản thư viện. Trường \texttt{git\_dirty} bằng \texttt{true} nghĩa là số chưa tái tạo được từ commit ghi trong file.
-
-\section*{Kết chương}
-Sản phẩm chọn mô hình theo tình huống và phục vụ người dùng mới bằng fold-in trong 8 đến 46 ms. Đánh giá mới được ghi lại để gộp vào lần huấn luyện sau. Web demo tách riêng để đối chiếu chín mô hình trên tập kiểm tra.
+Ở người dùng đủ lịch sử, lai ghép đứng đầu khi lấy mẫu, hơn BPR 0,033. Trên toàn danh mục, các mô hình lọc cộng tác và lai ghép hòa nhau và cùng hơn độ phổ biến. Kỹ thuật tốt nhất đổi theo tình huống: độ phổ biến ở 0 tương tác, BPR ở 1 tương tác, lai ghép ở lịch sử đầy đủ, nội dung với phim mới. Cách chọn theo tình huống của hệ bằng hoặc hòa kỹ thuật tốt nhất ở mọi mức lịch sử đã đo. Fold-in không kém vector đã huấn luyện.
 
 % ================================================================ CHƯƠNG 7
 \chapter{Kết luận}
 \label{ch:ketluan}
 
-\section{Mức độ trả lời các câu hỏi nghiên cứu}
+\section{Kết quả đạt được}
 
-Bảng~\ref{tab:rq} tóm tắt những gì đồ án trả lời được cho ba câu hỏi ở Chương 1 và những gì còn bỏ ngỏ.
+Đồ án đã xây xong hệ gợi ý phim demo với đủ bảy chức năng đặt ra ở Mục~\ref{sec:muctieu}. Bảng~\ref{tab:datduoc} tóm tắt câu trả lời cho ba câu hỏi thiết kế và những gì còn bỏ ngỏ.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Tổng kết ba câu hỏi nghiên cứu}
-\label{tab:rq}
+\caption{Tổng kết ba câu hỏi thiết kế}
+\label{tab:datduoc}
 \begin{tabularx}{\textwidth}{lYY}
 \toprule
-\textbf{Mã} & \textbf{Trả lời được} & \textbf{Còn bỏ ngỏ}\\
+\textbf{Câu hỏi} & \textbf{Trả lời} & \textbf{Còn bỏ ngỏ}\\
 \midrule
-RQ1 & Khi lấy mẫu, B7 đứng đầu (nDCG@10 0,5215), hơn BPR 0,033. Trên toàn danh mục, chênh lệch co lại khoảng 8 lần; chỉ chênh lệch với Popularity còn có ý nghĩa. & Tách các mô hình trên toàn danh mục cần nhiều người dùng hơn, ví dụ ml-1m có 6.040 người.\\
-RQ2 & Có. Popularity ở 0 tương tác, BPR ở 1 tương tác (hơn Popularity 0,076), B7 ở lịch sử đầy đủ. Với phim mới, lọc cộng tác về 0, nội dung giữ được 0,252. & Nguyên nhân B7 đưa phim mới lên gấp 5 lần tỉ lệ của chúng.\\
-RQ3 & B7 hơn BPR 0,033 khi lấy mẫu ở lịch sử đầy đủ nhưng kém 0,010 ở 1 tương tác. B9 bằng hoặc hòa mô hình tốt nhất ở mọi mức, hơn B7 0,010 ở 1 tương tác. & Giảm điểm phim mới theo lịch sử người dùng để B7 không kém BPR ở người dùng ít lịch sử.\\
+Q1 & Lai ghép BPR với nội dung. Khi lấy mẫu, nDCG@10 đạt 0,5215, hơn BPR 0,033. Trên toàn danh mục, chênh lệch co lại khoảng 8 lần, chỉ còn hơn độ phổ biến có ý nghĩa. & Tách các mô hình trên toàn danh mục cần nhiều người dùng hơn, ví dụ ml-1m có 6.040 người.\\
+Q2 & Độ phổ biến ở 0 tương tác. BPR ở 1 đến 10 tương tác, hơn độ phổ biến 0,076 ở 1 tương tác. Với phim mới, lọc cộng tác về 0, nội dung giữ được 0,252. & Nguyên nhân lai ghép đưa phim mới lên gấp 5 lần tỉ lệ của chúng.\\
+Q3 & Fold-in mất 8 đến 46 ms một lần. Chất lượng không khác vector đã huấn luyện: 0,5250 so với 0,5215, khoảng tin cậy chứa 0. & Độ trễ qua HTTP và khả năng chịu tải chưa đo.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Về sản phẩm, kết quả dùng được ngay là B9. Ba mô hình của B9 lấy từ một lần huấn luyện. Fold-in mất 8 đến 46 ms, chất lượng không khác vector đã huấn luyện. Về phương pháp, nhóm rút ra ba bài học:
+Khi xây hệ, nhóm rút ra ba bài học:
 \begin{enumerate}
 \item Một chênh lệch phải kèm giao thức và khoảng tin cậy. Câu ``+33\% nDCG'' chỉ đúng khi lấy mẫu, và ba kết luận đã lật khi đổi một chi tiết nhỏ của giao thức.
 \item Baseline đơn giản phải được chỉnh kỹ. So với B4 đã chỉnh riêng, đồ thị của LightGCN chỉ thêm 0,022; so với $K = 0$ chưa chỉnh thì là 0,081.
@@ -1451,7 +1334,7 @@ Về sản phẩm, kết quả dùng được ngay là B9. Ba mô hình của B9
 Ứng với các hạn chế trên, các việc tiếp theo là:
 \begin{enumerate}[label=(\roman*)]
 \item Chạy lại toàn bộ khung đo trên ml-1m (6.040 người dùng) để có khoảng tin cậy hẹp hơn trên toàn danh mục.
-\item Thêm phép chia theo một mốc thời gian chung cho mọi người dùng; đổi này làm đổi số của mọi bậc nên cần cả nhóm đồng ý.
+\item Thêm phép chia theo một mốc thời gian chung cho mọi người dùng; đổi này làm đổi số của mọi mô hình nên cần cả nhóm đồng ý.
 \item Giảm điểm phim mới theo lịch sử người dùng, giống $\alpha_u$, rồi đo lại số phim mới B7 đưa lên được.
 \item Mở rộng lưới siêu tham số tại các giá trị đang nằm ở biên.
 \item Khảo sát người dùng về câu giải thích và chạy thử nghiệm trực tuyến với sản phẩm B9.
@@ -1529,5 +1412,211 @@ M.~Ferrari Dacrema, P.~Cremonesi, and D.~Jannach, ``Are we really making much pr
 B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
 
 \end{thebibliography}
+
+% ================================================================ PHỤ LỤC
+\appendix
+\chapter{Các kỹ thuật đã thử nhưng không dùng trong hệ}
+\label{ch:phuluc}
+
+\section*{Tổng quan}
+Phụ lục này mô tả bốn mô hình nhóm đã cài và đo nhưng không đưa vào hệ, cùng các phân tích phụ của giao thức đo. Lý do không dùng tóm tắt ở Mục~\ref{sec:khongdung}.
+
+\section{Quan hệ giữa chín mô hình}
+
+Hình~\ref{fig:bacthang} cho thấy quan hệ giữa các bậc. Mỗi bậc giữ phần lớn của bậc trước và đổi một chỗ. Ví dụ, B4 giữ dạng điểm của B3 và đổi hàm mục tiêu; B8 giữ hàm mục tiêu của B4 và thêm lan truyền trên đồ thị.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=0.95cm, text width=2.2cm, fill=blue!6},
+  hl/.style={box, fill=orange!15},
+  arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black},
+  node distance=0.5cm and 0.5cm]
+\node[box] (b0) {B0\\Độ phổ biến};
+\node[box, right=of b0] (b1) {B1, B2\\Láng giềng gần};
+\node[box, right=of b1] (b3) {B3\\Phân rã ma trận};
+\node[box, right=of b3] (b4) {B4\\BPR};
+\node[box, right=of b4] (b8) {B8\\LightGCN};
+\node[box, below=of b1] (b6) {B6\\Luật theo phiên};
+\node[box, below=of b0] (b5) {B5\\Nội dung};
+\node[hl, below=of b3, yshift=-1.3cm] (b7) {B7\\Lai ghép};
+\node[hl, below=of b7] (b9) {B9\\Chọn theo tình huống};
+\draw[arr] (b0) -- (b1);
+\draw[arr] (b1) -- node[above,font=\scriptsize]{nén} (b3);
+\draw[arr] (b3) -- node[above,font=\scriptsize]{xếp cặp} (b4);
+\draw[arr] (b4) -- node[above,font=\scriptsize]{đồ thị} (b8);
+\draw[arr] (b1) -- node[right,font=\scriptsize]{phiên} (b6);
+\draw[arr] (b4) |- (b7);
+\draw[arr] (b5) |- ([yshift=0.2cm]b7.west);
+\draw[arr] (b0.west) -- ++(-0.35,0) |- ([yshift=-0.2cm]b7.west);
+\draw[arr] (b7) -- (b9);
+\end{tikzpicture}
+\caption{Quan hệ giữa các bậc. Mũi tên ghi thay đổi mà bậc sau thêm vào; B7 ghép B0, B4, B5; B9 chọn giữa các thành phần của B7}
+\label{fig:bacthang}
+\end{figure}
+
+\section{B2: User-KNN}
+
+\textbf{B2 User-KNN}~\cite{resnick1994grouplens} đo độ tương đồng giữa hai người dùng bằng tương quan Pearson. Pearson tính như cosine trên ma trận đã trừ trung bình của từng người. Điểm là tổng độ tương đồng của các láng giềng đã chấm phim đó:
+\begin{equation}
+s(u,i) = \sum_{v \in N_k(u),\; x_{vi}=1} \mathrm{sim}(u,v).
+\end{equation}
+
+Hai bậc còn có chế độ \texttt{weighted}, tức công thức dự đoán rating của bài giảng:
+\begin{equation}
+\hat r_{uj} = \frac{\sum_{m} \mathrm{sim}(j,m)\, r_{um}}{\sum_{m} \mathrm{sim}(j,m)}.
+\end{equation}
+Chế độ này trả lời câu hỏi khác (sai số MAE, RMSE), nên nhóm dùng \texttt{sum} cho xếp hạng và đo cả hai ở Mục~\ref{sec:chedo}. Số láng giềng chọn trên validation: $k = 80$ cho Item-KNN, $k = 40$ cho User-KNN, ghi ở hằng số \texttt{K\_ITEM}, \texttt{K\_USER}.
+
+Câu giải thích của B2 nêu số người có sở thích giống đã đánh giá phim đó.
+
+\section{B3: phân rã ma trận bằng ALS}
+\label{sec:als}
+
+B3 biểu diễn mỗi người dùng và mỗi phim bằng một vector $f$ chiều; điểm là tích vô hướng $\mathbf{p}_u^\top \mathbf{q}_i$. Khác KNN, hai phim chưa từng có chung người xem vẫn có thể gần nhau. Chế độ mặc định là \textbf{implicit}~\cite{hu2008implicit}, học việc người dùng có chấm phim hay không:
+\begin{equation}
+\min_{P,Q} \sum_{u,i} c_{ui}\,\bigl(x_{ui} - \mathbf{p}_u^\top \mathbf{q}_i\bigr)^2 + \lambda\Bigl(\sum_u \|\mathbf{p}_u\|^2 + \sum_i \|\mathbf{q}_i\|^2\Bigr), \qquad c_{ui} = 1 + a\,x_{ui}.
+\end{equation}
+
+Mọi ô của ma trận đều tham gia: ô đã chấm có mục tiêu 1 với độ tin cậy $1+a$, ô chưa chấm có mục tiêu 0 với độ tin cậy 1. Cố định $Q$ thì mỗi $\mathbf{p}_u$ là nghiệm của một bài toán hồi quy ridge:
+\begin{equation}
+\mathbf{p}_u = \bigl(Q^\top C^u Q + \lambda E\bigr)^{-1} Q^\top C^u \mathbf{x}_u,
+\label{eq:als}
+\end{equation}
+và ngược lại cho $\mathbf{q}_i$. Nhóm chọn ALS thay vì SGD vì ma trận có $610 \times 9.724 \approx 5{,}9$ triệu ô; ALS không phải duyệt từng ô nhờ tính sẵn $Q^\top Q$. Siêu tham số chọn trên validation: $f = 32$, $\lambda = 10$, $a = 10$, 15 vòng lặp.
+
+Chế độ \textbf{explicit}~\cite{koren2009mf} học rating trên các ô đã chấm, có bias: $\hat r_{ui} = \mu + b_u + b_i + \mathbf{p}_u^\top \mathbf{q}_i$, với $f = 32$, $\lambda = 30$. Nhóm chỉ dùng chế độ này để so sánh.
+
+Câu giải thích của B3 là một phân rã chính xác. Trong~\eqref{eq:als}, $\mathbf{x}_u$ chỉ khác 0 ở các phim trong $H_u$, nên $\mathbf{p}_u = A_u \sum_{i \in H_u} c_{ui}\mathbf{q}_i$ với $A_u$ là ma trận nghịch đảo. Điểm của phim $j$ tách đúng thành tổng đóng góp của từng phim đã xem:
+\begin{equation}
+s(u,j) = \sum_{i \in H_u} c_{ui}\, \mathbf{q}_j^\top A_u \mathbf{q}_i.
+\end{equation}
+\texttt{explain()} nêu ba phim đóng góp nhiều nhất; có test chốt đẳng thức này.
+
+\section{B6: luật kết hợp theo phiên}
+
+B6 cắt lịch sử mỗi người dùng thành các phiên: hai rating liền nhau cách không quá 1.800 giây thì cùng phiên. Mỗi phiên là một giao dịch. Thuật toán FP-growth~\cite{han2000fpgrowth} trong \texttt{mlxtend}~\cite{raschka2018mlxtend} tìm các cặp phim xuất hiện trong ít nhất \texttt{min\_support} phần giao dịch, rồi sinh luật $\{a\} \to \{j\}$~\cite{agrawal1994fast}. Gọi $C_u$ là ngữ cảnh gồm 10 phim gần nhất. Điểm của phim $j$ là độ tin cậy lớn nhất của các luật có vế trái trong $C_u$:
+\begin{equation}
+\mathrm{conf}(a \to j) = \frac{\mathrm{supp}(\{a,j\})}{\mathrm{supp}(\{a\})}, \qquad s(u,j) = \max_{a \in C_u} \mathrm{conf}(a \to j).
+\end{equation}
+Không luật nào khớp thì điểm là $-\infty$.
+
+Siêu tham số chọn trên validation: khoảng nghỉ 1.800 giây, \texttt{min\_support} 0,0005, luật dài tối đa 2 phim, ngữ cảnh 10 phim. Mức \texttt{min\_support} 0,0005 tương ứng ``cặp phim cùng xuất hiện trong ít nhất 2 phiên'' và sinh 2.303.914 luật. Câu giải thích nêu luật mạnh nhất, kèm độ tin cậy và số phiên làm bằng chứng.
+
+\section{B8: LightGCN}
+
+B8~\cite{he2020lightgcn} dùng cùng hàm mục tiêu và cùng dạng điểm với BPR. B8 chỉ khác B4 ở một chỗ. Trước khi tính điểm, vector được lan truyền $K$ lớp trên đồ thị hai phía người dùng, phim:
+\begin{equation}
+E^{(\ell+1)} = \tilde{A}\,E^{(\ell)}, \qquad \tilde{A} = D^{-1/2} A D^{-1/2}, \qquad E = \frac{1}{K+1}\sum_{\ell=0}^{K} E^{(\ell)}, \qquad s(u,i) = \mathbf{e}_u^\top \mathbf{e}_i.
+\end{equation}
+Mỗi lớp lấy trung bình có chuẩn hóa của hàng xóm, không có ma trận trọng số và hàm kích hoạt. Với $K = 0$, mô hình là BPR-MF không bias.
+
+Đề xuất đề tài ghi ``B8 NeuMF hoặc LightGCN''. Nhóm chọn LightGCN vì nó chỉ khác B4 đúng một thay đổi, nên chênh lệch với B4 quy được cho đồ thị. NeuMF~\cite{he2017ncf} đổi cả hàm mục tiêu lẫn dạng điểm. Rendle và cộng sự cho thấy tích vô hướng chỉnh kỹ hơn MLP của NeuMF~\cite{rendle2020ncf}.
+
+Lan truyền là tuyến tính: $E = M E^{(0)}$ với $M = \frac{1}{K+1}\sum_\ell \tilde{A}^\ell$. Vì $\tilde{A}$ đối xứng nên $M^\top = M$, và gradient theo $E^{(0)}$ là $M G$. Lan truyền ngược chính là lan truyền xuôi áp lên ma trận gradient, nên nhóm cài bằng scipy, không cần PyTorch. Siêu tham số chọn trên validation: $K = 4$, tốc độ học 0,01, $\lambda = 10^{-4}$, 300 epoch, $f = 64$, lô 8.192 cặp, cập nhật tham số bằng Adam~\cite{kingma2015adam}. Câu giải thích kế thừa từ BPR, là giải thích hậu kiểm.
+
+\section{AUC ở giao thức này}
+\label{sec:auc}
+
+AUC ở giao thức lấy mẫu chủ yếu đo việc mô hình có chấm được phim đúng hay không. Cả ba cặp so sánh AUC giữa B0, B1, B2 đều có khoảng tin cậy chứa 0. Bảng~\ref{tab:auc} tách AUC theo việc phim đúng có điểm hay bị $-\infty$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Tách AUC theo việc phim đúng có điểm hay không (lấy mẫu)}
+\label{tab:auc}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Mô hình} & \textbf{Phim đúng bị $-\infty$} & \textbf{AUC khi có điểm} & \textbf{AUC khi $-\infty$}\\
+\midrule
+B0-Popularity & 3,8\% (23/610) & 0,8640 & 0,0011\\
+B1-ItemKNN & 23,0\% (140/610) & 0,9624 & 0,4037\\
+B2-UserKNN & 18,7\% (114/610) & 0,9374 & 0,3681\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Khi phim đúng có điểm, AUC là 0,86 đến 0,96. Khi phim đúng bị $-\infty$, AUC tụt xuống 0,00 đến 0,40. ItemKNN để 81,2\% ứng viên ở $-\infty$, UserKNN 71,8\%, còn MF, BPR, B8 chỉ 0,3\%. Với $k = 40$, ItemKNN không chấm được 29\% phim đúng và AUC thua UserKNN có ý nghĩa; với $k = 80$ thì hết. AUC vì vậy phụ thuộc vào $k$ nhiều hơn vào chất lượng xếp hạng.
+
+So AUC chỉ hợp lệ giữa các mô hình chấm được gần hết ứng viên. B4, B8 hơn MF khoảng 0,025 AUC. B7 hơn BPR +0,031 AUC, phần lớn nhờ 23 người dùng có phim kiểm tra mới. Bỏ nhóm đó, chênh lệch còn +0,0057, CI [+0,0041; +0,0075].
+
+\section{Theo nhóm người dùng}
+\label{sec:nhom}
+
+Bảng~\ref{tab:nhom} chia 610 người dùng thành 3 nhóm theo phân vị số tương tác trong tập huấn luyện, mỗi nhóm khoảng 200 người. Nhóm thưa nhất vẫn có ít nhất 19 tương tác, nên đây không phải phân tích cold-start.
+
+\begin{table}[H]
+\centering
+\small
+\caption{nDCG@10 theo nhóm người dùng, lấy mẫu}
+\label{tab:nhom}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrl}
+\toprule
+\textbf{Số tương tác} & \textbf{Người} & \textbf{Popularity} & \textbf{ItemKNN} & \textbf{UserKNN} & \textbf{ItemKNN $-$ UserKNN}\\
+\midrule
+19-44 & 209 & 0,4181 & 0,5612 & 0,5043 & +0,057 [+0,016; +0,096]\\
+45-126 & 198 & 0,3989 & 0,5321 & 0,4695 & +0,063 [+0,028; +0,098]\\
+127-2.697 & 203 & 0,2591 & 0,3337 & 0,2892 & +0,045 [+0,015; +0,076]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ItemKNN hơn UserKNN có ý nghĩa ở cả ba nhóm, Popularity thấp nhất ở mọi nhóm. Mọi mô hình đều kém nhất ở nhóm nhiều lịch sử nhất. Độ khó của người dùng nhiều lịch sử vì vậy là tính chất của dữ liệu, không riêng của một mô hình.
+
+Bản đầu của bảng này có nhóm ``5-20 tương tác''. Nhóm đó thực chất là 29 người dùng có 19 hoặc 20 tương tác. UserKNN $-$ ItemKNN trong nhóm là +0,028, CI [\am0,090; +0,159], tức nhiễu. Kết luận ``UserKNN tốt hơn ở người dùng ít lịch sử'' rút từ bản đó đã bị bỏ.
+
+\section{Hai chế độ chấm điểm}
+\label{sec:chedo}
+
+Công thức dự đoán rating xếp hạng kém hơn công thức tổng độ tương đồng. Bảng~\ref{tab:chedo} so hai chế độ của KNN.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hai chế độ chấm điểm của KNN, lấy mẫu}
+\label{tab:chedo}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{recall@10} & \textbf{nDCG@10} & \textbf{MRR} & \textbf{coverage@10}\\
+\midrule
+ItemKNN \texttt{sum} & 0,6803 & 0,4761 & 0,4225 & 0,0749\\
+ItemKNN \texttt{weighted} & 0,5787 & 0,2651 & 0,1872 & 0,2859\\
+UserKNN \texttt{sum} & 0,6443 & 0,4214 & 0,3647 & 0,0288\\
+UserKNN \texttt{weighted} & 0,4525 & 0,2089 & 0,1604 & 0,1138\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{weighted} giảm 44-50\% nDCG@10 nhưng phủ danh mục gấp 3,8 đến 4 lần. Phép chia cho $\sum \mathrm{sim}$ xóa tín hiệu ``có bao nhiêu bằng chứng''. Một phim ít người biết có đúng một láng giềng rất giống khi đó được xếp ngang phim nổi tiếng có ba mươi láng giềng.
+
+MF explicit lặp lại bài học này: nDCG@10 0,2592, thấp hơn Popularity 0,100, CI [0,073; 0,126] khi lấy mẫu. Explicit chỉ nhìn các ô đã đánh giá, nên không biết phim nào được nhiều người xem. Chế độ explicit vẫn dùng được nếu đề bài cần dự đoán rating.
+
+Số láng giềng $k$ cho đường cong phẳng từ 40 trở đi. Trên tập kiểm tra, $k = 80$ hơn $k = 40$ +0,007 nDCG@10, CI [\am0,006; +0,021], tức nhiễu. Độ phủ giảm đều khi $k$ tăng: ở $k = 5$ coverage@10 của ItemKNN là 0,0951, ở $k = 160$ là 0,0735. Nhiều láng giềng thì nhiều đồng thuận, tức phim phổ biến.
+
+\section{Đóng góp của đồ thị trong LightGCN}
+\label{sec:dothi}
+
+So với B4 đã chỉnh riêng, đồ thị chỉ thêm 0,022 nDCG@10 ở $K = 4$. Bảng~\ref{tab:dothi} huấn luyện LightGCN với $K$ từ 0 đến 4, cùng tốc độ học, điều chuẩn và 300 epoch.
+
+\begin{table}[H]
+\centering
+\small
+\caption{nDCG@10 theo số lớp lan truyền $K$, lấy mẫu}
+\label{tab:dothi}
+\begin{tabular}{rrrll}
+\toprule
+$K$ & \textbf{Validation} & \textbf{Kiểm tra} & \textbf{$K$ $-$ ($K = 0$)} & \textbf{$K$ $-$ B4-BPR}\\
+\midrule
+0 & 0,4218 & 0,4299 & & \am0,0587 [\am0,0792; \am0,0382]\\
+1 & 0,4737 & 0,4748 & +0,0448 [+0,0283; +0,0620] & \am0,0139 [\am0,0324; +0,0045]\\
+2 & 0,4922 & 0,4959 & +0,0660 [+0,0479; +0,0838] & +0,0073 [\am0,0093; +0,0237]\\
+3 & 0,5054 & 0,5023 & +0,0724 [+0,0531; +0,0916] & +0,0137 [\am0,0024; +0,0296]\\
+4 & 0,5077 & 0,5112 & +0,0813 [+0,0616; +0,1008] & +0,0225 [+0,0062; +0,0378]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+nDCG@10 tăng đều theo $K$ trên cả validation và kiểm tra. Nhóm không đọc +0,081 là phần đóng góp của đồ thị. $K = 0$ đạt đỉnh validation 0,4492 ở 100 epoch rồi giảm còn 0,4218 ở 300 epoch, nên dòng $K = 0$ là mô hình đã học quá lâu. Ở $K$ từ 1 đến 3, chênh lệch với B4 là nhiễu.
 
 \end{document}

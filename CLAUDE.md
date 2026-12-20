@@ -1,8 +1,17 @@
 # CLAUDE.md
 
-Đồ án IT4613: hệ gợi ý phim lai ghép trên MovieLens + TMDB, chín bậc mô hình B0-B8 đo
-chung một giao thức. Nhóm 3 người làm song song. Đọc [README.md](README.md) để biết kết
-quả hiện có, [docs/checklist.md](docs/checklist.md) để biết việc còn lại.
+Đồ án IT4613: xây dựng hệ gợi ý phim demo trên MovieLens + TMDB. Sản phẩm là `recsys/serve/`,
+chọn kỹ thuật theo số phim người dùng đã chấm: Popularity, BPR, lai ghép BPR + nội dung,
+ItemKNN cho phim tương tự. Nhóm 3 người làm song song. Đọc [README.md](README.md) để biết hệ
+làm gì và vì sao chọn từng kỹ thuật, [docs/checklist.md](docs/checklist.md) để biết việc còn lại.
+
+## Trọng tâm: hệ gợi ý, không phải so sánh
+
+Yêu cầu đồ án là xây hệ gợi ý phim và các kỹ thuật dùng để xây nó. README, báo cáo và slide đặt
+hệ demo và vai trò của từng kỹ thuật lên trước. Chín mô hình B0-B8 đo chung một giao thức chỉ là
+căn cứ cho từng lựa chọn, số đầy đủ ở [docs/so-sanh-ky-thuat.md](docs/so-sanh-ky-thuat.md).
+UserKNN, ALS, luật kết hợp, LightGCN không nằm trong hệ, chỉ nêu ngắn lý do không dùng.
+`recsys/web/` là công cụ đánh giá nội bộ, không trình bày như sản phẩm.
 
 ## Git: người dùng tự commit
 
