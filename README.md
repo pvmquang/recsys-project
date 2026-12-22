@@ -14,7 +14,7 @@ pip install -r requirements-lock.txt   # đúng phiên bản đã ghim, ba máy 
 pip install -e . --no-deps             # cài gói recsys, script import được từ mọi nơi
 
 python -m recsys.serve                 # hệ gợi ý demo, mở http://127.0.0.1:8000
-pytest -q                              # 318 test, không gọi mạng
+pytest -q                              # 327 test, không gọi mạng
 ```
 
 Lần chạy đầu, hệ tự tải MovieLens và huấn luyện khoảng 35 giây. Các lần sau hệ nạp cache. Có
@@ -165,15 +165,16 @@ huấn luyện lai ghép, nên Policy không huấn luyện thêm gì.
 
 ### Các kỹ thuật đã thử nhưng không dùng
 
-Nhóm cài và đo thêm bốn kỹ thuật. Chúng không vào hệ vì không làm tốt hơn kỹ thuật đã chọn ở việc
-nào.
+Nhóm cài và đo thêm bốn kỹ thuật. Chúng không vào hệ vì không làm tốt hơn kỹ thuật hệ đang dùng ở
+cùng làn: lai ghép (0.5215) ở lịch sử đầy đủ, BPR ở 1 đến 10 tương tác. Số dưới đây là nDCG@10,
+lấy mẫu 99 phim âm.
 
 | Kỹ thuật | Vì sao không dùng |
 |---|---|
-| UserKNN (Pearson) | Thua ItemKNN ở cả ba nhóm người dùng. Với 1 tương tác, không có láng giềng nào |
-| ALS, phân rã ma trận implicit | Hòa BPR về nDCG@10. Thua BPR về AUC −0.025 và ở 1 tương tác −0.047 |
-| Luật kết hợp theo phiên | Hòa ItemKNN và BPR. Thua BPR ở người có 1, 5, 10 tương tác. Mỗi lần huấn luyện mất 218 giây |
-| LightGCN | Hơn BPR +0.022 khi lấy mẫu, sát ngưỡng, hòa trên toàn danh mục. Huấn luyện lâu gấp 12 lần BPR |
+| UserKNN (Pearson) | Lịch sử đầy đủ 0.4214, thấp hơn lai ghép. Thấp hơn BPR ở 1, 3, 5, 10 tương tác. Với 1 tương tác, không có láng giềng nào |
+| ALS, phân rã ma trận implicit | Lịch sử đầy đủ 0.5003, thấp hơn lai ghép. Thấp hơn BPR ở 1, 3, 5, 10 tương tác, kém −0.047 ở 1 tương tác |
+| Luật kết hợp theo phiên | Lịch sử đầy đủ 0.4780, thấp hơn lai ghép. Thấp hơn BPR ở 1, 3, 5, 10 tương tác. Mỗi lần huấn luyện mất 218 giây |
+| LightGCN | Lịch sử đầy đủ 0.5112, thấp hơn lai ghép, chưa đo CI cho cặp này. Kém BPR −0.029 ở 1 tương tác, phần hơn BPR ở 3 và 10 tương tác là nhiễu. Huấn luyện lâu gấp 12 lần BPR |
 
 Số liệu đầy đủ của cả chín mô hình ở [docs/so-sanh-ky-thuat.md](docs/so-sanh-ky-thuat.md).
 
@@ -365,7 +366,7 @@ scripts/exp_hybrid.py  thí nghiệm B7: chọn α, phim mới, user mới kể 
 scripts/exp_lightgcn.py  thí nghiệm B8: chọn K, đóng góp của đồ thị, phổ biến, user mới
 scripts/exp_policy.py  thí nghiệm B9: chọn N_IT, so với B7 và BPR, fold-in so với huấn luyện lại
 scripts/so_lieu_slide.py  mọi số cho slide, kèm CI 95% (in Markdown)
-tests/                 chốt độ đo, phép chia, runner, CI, metadata, KNN, MF, BPR, B5-B9, web, sản phẩm (318 test)
+tests/                 chốt độ đo, phép chia, runner, CI, metadata, KNN, MF, BPR, B5-B9, web, sản phẩm (327 test)
 docs/huong-dan-su-dung.md  tự kiểm tra mọi chức năng, từ cài đặt tới API
 docs/so-sanh-ky-thuat.md  căn cứ chọn kỹ thuật: bảng chính, giao thức, từng mô hình B0-B8
 docs/checklist.md      việc cần sửa, chia đợt, có người phụ trách
