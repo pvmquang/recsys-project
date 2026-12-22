@@ -229,6 +229,14 @@ class TestEngine:
         assert e2.info["n_logged"] == 2
         assert e2.recommend(u)["fold_in"] is False
 
+    def test_user_chua_cham_phim_khong_bi_cap_lai_ma_sau_khoi_dong(self, tmp_path):
+        u = dung(tmp_path).new_user()
+        e2 = dung(tmp_path)
+        assert e2.has_user(u)
+        assert e2.recommend(u)["tinh_huong"] == MOI
+        assert e2.new_user() > u
+        assert e2.info["n_logged"] == 0  # dong tao user khong phai danh gia
+
     def test_nap_cache_khi_du_lieu_khong_doi(self, tmp_path):
         dung(tmp_path)
         msgs = []

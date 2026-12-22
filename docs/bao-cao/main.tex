@@ -45,14 +45,14 @@
 \newcommand{\dam}[1]{\textbf{#1}}
 
 % ---------------------------------------------------------------- Thông tin nhóm (điền trước khi nộp)
-\newcommand{\tenGVHD}{Điền họ tên giảng viên hướng dẫn}
-\newcommand{\soNhom}{Điền số nhóm}
-\newcommand{\svMot}{Điền họ tên thành viên 1}
-\newcommand{\mssvMot}{MSSV 1}
-\newcommand{\svHai}{Điền họ tên thành viên 2}
-\newcommand{\mssvHai}{MSSV 2}
-\newcommand{\svBa}{Điền họ tên thành viên 3}
-\newcommand{\mssvBa}{MSSV 3}
+\newcommand{\tenGVHD}{PGS.TS. Nguyễn Thị Kim Anh}
+\newcommand{\soNhom}{16}
+\newcommand{\svMot}{Phạm Vương Minh Quang}
+\newcommand{\mssvMot}{20235205}
+\newcommand{\svHai}{Trần Quang Huy}
+\newcommand{\mssvHai}{20235112}
+\newcommand{\svBa}{Đoàn Quốc Việt}
+\newcommand{\mssvBa}{20235244}
 
 \begin{document}
 
@@ -103,7 +103,7 @@ chọn kỹ thuật gợi ý theo tình huống của từng người dùng\par}
 
 Hệ dùng năm kỹ thuật gợi ý, mỗi kỹ thuật lo một phần việc. Người chưa chấm phim nào nhận danh sách phổ biến. Người có 1 đến 10 đánh giá được phục vụ bằng BPR-MF. Người có hơn 10 đánh giá được phục vụ bằng lai ghép BPR với nội dung TF-IDF trên metadata TMDB. Item-KNN tìm phim tương tự. Ngưỡng 10 đánh giá được chọn trên tập validation. Người dùng mới được phục vụ bằng fold-in, không huấn luyện lại: 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ.
 
-Mỗi lựa chọn kỹ thuật dựa trên số đo. Nhóm cài chín mô hình chung một hợp đồng, đo trên cùng một giao thức, kèm khoảng tin cậy 95\% bootstrap ghép cặp theo người dùng. Khi lấy mẫu 99 phim âm, lai ghép đạt nDCG@10 bằng 0,5215, hơn BPR 0,033. Với 1 tương tác, BPR hơn lai ghép 0,010 và hơn độ phổ biến 0,076. Với phim chưa ai đánh giá, mọi mô hình lọc cộng tác về 0, còn mô hình nội dung giữ được 0,252. Bốn kỹ thuật còn lại là User-KNN, ALS, luật kết hợp và LightGCN. Cả bốn đều kém BPR ở người dùng chỉ có 1 tương tác, nên không vào hệ.
+Mỗi lựa chọn kỹ thuật dựa trên số đo. Nhóm cài chín mô hình chung một hợp đồng, đo trên cùng một giao thức, kèm khoảng tin cậy 95\% bootstrap ghép cặp theo người dùng. Khi lấy mẫu 99 phim âm, lai ghép đạt nDCG@10 bằng 0,5215, hơn BPR 0,033. Với 1 tương tác, BPR hơn lai ghép 0,010 và hơn độ phổ biến 0,076. Với phim chưa ai đánh giá, mọi mô hình lọc cộng tác về 0, còn mô hình nội dung giữ được 0,252. Bốn kỹ thuật còn lại là User-KNN, ALS, luật kết hợp và LightGCN. Ở người dùng đủ lịch sử, không kỹ thuật nào hơn lai ghép. Ở người dùng ít lịch sử, không kỹ thuật nào hơn BPR. Vì vậy cả bốn không vào hệ. LightGCN còn huấn luyện chậm hơn BPR khoảng 12 lần.
 
 % ================================================================ MỤC LỤC
 \tableofcontents
@@ -292,9 +292,10 @@ Chương này giới thiệu hai nguồn dữ liệu, cách nối và làm sạc
 
 Đồ án chọn ml-latest-small vì cả ba thành viên chạy được mọi thí nghiệm trên máy cá nhân. Ví dụ, đo B0 đến B2 trên 610 người dùng và toàn bộ 9.724 phim vẫn nhanh. Đổi lại, 610 người dùng làm khoảng tin cậy rộng khi xếp trên toàn danh mục (Mục~\ref{sec:toandanhmuc}).
 
-Mã nguồn tham khảo của đồ án là repo \texttt{End-to-End-Movie-Recommendation-System} của KalyanM45 (giấy phép GPL v3)~\cite{kalyan}. Repo này cài đúng một kỹ thuật: cosine giữa phim theo diễn viên, đạo diễn và thể loại. Nó không có người dùng, không có lịch sử xem và không có phần đánh giá. Nhóm dùng nó làm một baseline được đo, tương ứng bậc B5 khi chưa có hồ sơ người dùng.
+Mã nguồn tham khảo của đồ án là repo \texttt{End-to-End-Movie-Recommendation-System} của KalyanM45 (giấy phép GPL v3)~\cite{kalyan}. Repo này cài đúng một kỹ thuật: cosine giữa phim theo diễn viên, đạo diễn và thể loại. Nó không có người dùng, không có lịch sử xem và không có phần đánh giá. Nhóm dùng nó làm một baseline được đo, tương ứng bậc B5 khi chưa có hồ sơ người dùng. Trên tập kiểm tra, B5 tách tên người theo cách của repo này đạt nDCG@10 bằng 0,200, bản của nhóm đạt 0,256 (Mục~\ref{sec:tienxuly}).
 
 \section{Thu thập và tiền xử lý}
+\label{sec:tienxuly}
 
 MovieLens được tải tự động ở lần chạy đầu. Metadata TMDB tải một lần qua \texttt{scripts/fetch\_tmdb.py} ngày 19/11/2026 và ghi vào cache JSONL. Cache nối tiếp được: đứt mạng giữa chừng thì lần chạy sau chỉ tải phần còn thiếu. Khóa API nằm trong file \texttt{.env} không đưa lên git.
 
@@ -397,7 +398,7 @@ Sản phẩm nằm trong gói \texttt{recsys/serve/} và chạy bằng lệnh \t
 \node[box, right=of ml] (eng) {\texttt{Engine}\\huấn luyện B7,\\ItemKNN};
 \node[box, right=of eng] (pol) {\texttt{Policy} (B9)\\chọn mô hình,\\fold-in};
 \node[box, right=of pol] (api) {Flask\\API JSON\\+ trang web};
-\node[box, below=of eng] (cache) {Cache mô hình\\\texttt{data/serve/}};
+\node[box, below=of eng] (cache) {Cache mô hình\\\texttt{data/cache/}\\\texttt{serve/}};
 \node[box, below=of api, fill=orange!12] (user) {Người dùng,\\trình duyệt};
 \draw[arr] (ml) -- (eng);
 \draw[arr] (log) -- node[sloped,below,font=\scriptsize]{lần khởi động sau} (eng);
@@ -699,7 +700,7 @@ Một người dùng đi qua cả ba tình huống khi chấm dần nhiều phim
 
 \section{Kiểm thử và độ trễ}
 
-Kho mã có 318 test tự động, chạy hết trong 11,8 giây trong lần chạy ngày 19/12/2026. Test dùng dữ liệu đồ chơi, không đọc MovieLens và không gọi mạng. Chúng chốt độ đo, phép chia, khoảng tin cậy, metadata, từng mô hình, web demo và sản phẩm. GitHub Actions chạy toàn bộ test trên Ubuntu và Windows mỗi lần đẩy lên nhánh \texttt{main} hoặc mở pull request.
+Kho mã có 327 test tự động, chạy hết trong 7,7 giây trong lần chạy ngày 22/12/2026. Test dùng dữ liệu đồ chơi, không đọc MovieLens và không gọi mạng. Chúng chốt độ đo, phép chia, khoảng tin cậy, metadata, từng mô hình, web demo và sản phẩm. GitHub Actions chạy toàn bộ test trên Ubuntu và Windows mỗi lần đẩy lên nhánh \texttt{main} hoặc mở pull request.
 
 Độ trễ đã đo là thời gian một lần fold-in (Bảng~\ref{tab:foldin}). Trung vị là 8 ms ở 1 tương tác, 46 ms ở lịch sử đầy đủ; p95 tối đa 76 ms. Chưa có số liệu về độ trễ qua HTTP và về khả năng chịu tải.
 
@@ -1177,6 +1178,7 @@ $N_{\mathrm{it}}$ & \textbf{1} & \textbf{3} & \textbf{5} & \textbf{10} & \textbf
 5 & 0,4166 & 0,4812 & 0,5113 & 0,5112 & 0,5173 & 0,4875\\
 \dam{10} & 0,4166 & 0,4812 & 0,5113 & 0,5138 & 0,5173 & \dam{0,4880}\\
 20 & 0,4166 & 0,4812 & 0,5113 & 0,5138 & 0,5164 & 0,4879\\
+50 & 0,4166 & 0,4812 & 0,5113 & 0,5138 & 0,5160 & 0,4878\\
 $\infty$ (BPR cho mọi người) & 0,4166 & 0,4812 & 0,5113 & 0,5138 & 0,4928 & 0,4831\\
 \bottomrule
 \end{tabular}
@@ -1184,7 +1186,7 @@ $\infty$ (BPR cho mọi người) & 0,4166 & 0,4812 & 0,5113 & 0,5138 & 0,4928 &
 
 $N_{\mathrm{it}} = 10$, 20, 50 chênh nhau dưới 0,0003, nên việc có ngưỡng quan trọng hơn giá trị chính xác của nó. Người dùng validation lịch sử đầy đủ có ít nhất 18 tương tác, nên mọi giá trị từ 10 đến 17 cho cùng kết quả.
 
-\textbf{Trên tập kiểm tra.} Ở mọi mức lịch sử của Bảng~\ref{tab:usermoi}, B9 bằng hoặc hòa mô hình tốt nhất. B9 hơn B7 +0,0103 ở 1 tương tác, CI [+0,0023; +0,0182]. Ở 3, 5, 10 tương tác phần hơn là nhiễu. Ở lịch sử đầy đủ, B9 hơn BPR +0,033 khi lấy mẫu và +0,001 (nhiễu) trên toàn danh mục.
+\textbf{Trên tập kiểm tra.} Ở mọi mức lịch sử của Bảng~\ref{tab:usermoi}, B9 bằng hoặc hòa mô hình tốt nhất. B9 hơn B7 +0,0103 ở 1 tương tác, CI [+0,0023; +0,0182]. Ở 3, 5, 10 tương tác phần hơn B7 là nhiễu. Ở 3 và 10 tương tác, LightGCN có điểm cao nhất cột. Phần LightGCN hơn BPR, tức hơn B9, là nhiễu: +0,0095, CI [\am0,0093; +0,0297] ở 3 tương tác và +0,0042, CI [\am0,0133; +0,0221] ở 10 tương tác. Ở lịch sử đầy đủ, B9 hơn BPR +0,033 khi lấy mẫu và +0,001 (nhiễu) trên toàn danh mục.
 
 \textbf{Fold-in.} Bảng~\ref{tab:foldin} so fold-in với huấn luyện lại. Mô hình được huấn luyện trên tập đã xóa hẳn 1/4 số người dùng, rồi fold-in $n$ tương tác gần nhất của họ.
 
@@ -1211,7 +1213,7 @@ Dòng ``đầy đủ'' không so được: mô hình dùng cho fold-in thiếu 1
 \section{Các kỹ thuật đã thử nhưng không dùng}
 \label{sec:khongdung}
 
-Bốn mô hình được cài và đo nhưng không vào hệ. Bảng~\ref{tab:khongdung} tóm tắt lý do, mô tả chi tiết ở Phụ lục~\ref{ch:phuluc}.
+Bốn mô hình được cài và đo nhưng không vào hệ. Mỗi mô hình phải so với kỹ thuật hệ đang dùng ở cùng làn. Ở lịch sử đầy đủ, đối thủ là B7-Hybrid (0,5215). Ở 1 đến 10 tương tác, đối thủ là BPR. Một mô hình chỉ vào hệ nếu hơn đối thủ ở ít nhất một làn. Bảng~\ref{tab:khongdung} tóm tắt lý do, số lấy từ Bảng~\ref{tab:usermoi}, mô tả chi tiết ở Phụ lục~\ref{ch:phuluc}.
 
 \begin{table}[H]
 \centering
@@ -1222,10 +1224,10 @@ Bốn mô hình được cài và đo nhưng không vào hệ. Bảng~\ref{tab:k
 \toprule
 \textbf{Kỹ thuật} & \textbf{Lý do không dùng}\\
 \midrule
-B2-UserKNN & Kém Item-KNN 0,055 nDCG@10 khi lấy mẫu, và kém ở cả ba nhóm người dùng (Bảng~\ref{tab:nhom}). Với 1 tương tác, không có láng giềng nào, nDCG@10 chỉ 0,044\\
-B3-MF (ALS) & Hòa BPR về nDCG@10 ở cả hai giao thức. Kém BPR 0,025 về AUC và 0,047 ở 1 tương tác\\
-B6-Rules & Hòa Item-KNN và BPR về nDCG@10. Kém BPR 0,049 ở 1 tương tác. Khai phá lại luật mất 218 giây mỗi lần huấn luyện\\
-B8-LightGCN & Hơn BPR 0,022 khi lấy mẫu, sát ngưỡng, và hòa trên toàn danh mục. Kém BPR 0,029 ở 1 tương tác. Huấn luyện 376 giây, gấp khoảng 12 lần BPR\\
+B2-UserKNN & Lịch sử đầy đủ: 0,4214, thấp hơn B7 (0,5215). Ít lịch sử: thấp hơn BPR ở cả bốn mức. Với 1 tương tác, không có láng giềng nào, nDCG@10 chỉ 0,044\\
+B3-MF (ALS) & Lịch sử đầy đủ: 0,5003, thấp hơn B7. Ít lịch sử: thấp hơn BPR ở cả bốn mức, kém 0,047 ở 1 tương tác. Kém BPR 0,025 về AUC\\
+B6-Rules & Lịch sử đầy đủ: 0,4780, thấp hơn B7. Ít lịch sử: thấp hơn BPR ở cả bốn mức, kém 0,049 ở 1 tương tác. Khai phá lại luật mất 218 giây mỗi lần huấn luyện\\
+B8-LightGCN & Lịch sử đầy đủ: 0,5112, thấp hơn B7; nhóm chưa đo khoảng tin cậy cho cặp này. Ít lịch sử: kém BPR 0,029 ở 1 tương tác; phần hơn BPR ở 3 và 10 tương tác là nhiễu (Mục~\ref{sec:kq-b9}). Huấn luyện 376 giây, gấp khoảng 12 lần BPR\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1281,7 +1283,7 @@ ItemKNN $-$ UserKNN, AUC & \am0,018, có ý nghĩa & +0,003, nhiễu\\
 \textbf{Mức điểm tuyệt đối.} nDCG@10 khoảng 0,5 ở bảng chính phản ánh giao thức 100 ứng viên. Con số này không đo khả năng tìm phim trong cả danh mục. Trên toàn danh mục, mô hình tốt nhất đạt khoảng 0,04. Các so sánh trong báo cáo vì vậy luôn là so giữa các mô hình trên cùng giao thức.
 
 \section*{Kết chương}
-Ở người dùng đủ lịch sử, lai ghép đứng đầu khi lấy mẫu, hơn BPR 0,033. Trên toàn danh mục, các mô hình lọc cộng tác và lai ghép hòa nhau và cùng hơn độ phổ biến. Kỹ thuật tốt nhất đổi theo tình huống: độ phổ biến ở 0 tương tác, BPR ở 1 tương tác, lai ghép ở lịch sử đầy đủ, nội dung với phim mới. Cách chọn theo tình huống của hệ bằng hoặc hòa kỹ thuật tốt nhất ở mọi mức lịch sử đã đo. Fold-in không kém vector đã huấn luyện.
+Ở người dùng đủ lịch sử, lai ghép đứng đầu khi lấy mẫu, hơn BPR 0,033. Trên toàn danh mục, các mô hình lọc cộng tác và lai ghép hòa nhau và cùng hơn độ phổ biến. Kỹ thuật tốt nhất đổi theo tình huống: độ phổ biến ở 0 tương tác, BPR ở 1 tương tác, lai ghép ở lịch sử đầy đủ, nội dung với phim mới. Cách chọn theo tình huống của hệ bằng hoặc hòa kỹ thuật tốt nhất ở mọi mức lịch sử đã đo. Hai mức LightGCN cao hơn, 3 và 10 tương tác, có khoảng tin cậy chứa 0. Fold-in không kém vector đã huấn luyện.
 
 % ================================================================ CHƯƠNG 7
 \chapter{Kết luận}
@@ -1536,7 +1538,7 @@ B2-UserKNN & 18,7\% (114/610) & 0,9374 & 0,3681\\
 \end{tabular}
 \end{table}
 
-Khi phim đúng có điểm, AUC là 0,86 đến 0,96. Khi phim đúng bị $-\infty$, AUC tụt xuống 0,00 đến 0,40. ItemKNN để 81,2\% ứng viên ở $-\infty$, UserKNN 71,8\%, còn MF, BPR, B8 chỉ 0,3\%. Với $k = 40$, ItemKNN không chấm được 29\% phim đúng và AUC thua UserKNN có ý nghĩa; với $k = 80$ thì hết. AUC vì vậy phụ thuộc vào $k$ nhiều hơn vào chất lượng xếp hạng.
+Khi phim đúng có điểm, AUC là 0,86 đến 0,96. Khi phim đúng bị $-\infty$, AUC tụt xuống 0,00 đến 0,40. ItemKNN để 81,2\% ứng viên ở $-\infty$, UserKNN 71,8\%, còn MF, BPR, B8 chỉ 0,3\%. Với $k = 40$, ItemKNN không chấm được 29\% phim đúng và AUC thua UserKNN có ý nghĩa. Với $k = 80$, ItemKNN còn 23\% phim đúng bị $-\infty$ và chênh lệch AUC với UserKNN thành nhiễu. AUC vì vậy phụ thuộc vào $k$ nhiều hơn vào chất lượng xếp hạng.
 
 So AUC chỉ hợp lệ giữa các mô hình chấm được gần hết ứng viên. B4, B8 hơn MF khoảng 0,025 AUC. B7 hơn BPR +0,031 AUC, phần lớn nhờ 23 người dùng có phim kiểm tra mới. Bỏ nhóm đó, chênh lệch còn +0,0057, CI [+0,0041; +0,0075].
 
