@@ -23,7 +23,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest -q
 ```
 
-Cần thấy: `318 passed`, mất vài giây, không gọi mạng. Test dùng dữ liệu đồ chơi, nên test qua
+Cần thấy: `327 passed`, mất vài giây, không gọi mạng. Test dùng dữ liệu đồ chơi, nên test qua
 chưa chứng minh mô hình chạy đúng trên dữ liệu thật. Các bước sau kiểm phần đó.
 
 ## 2. Dữ liệu
@@ -213,8 +213,9 @@ Tải lại trang: sản phẩm mở lại user vừa dùng (lưu trong trình d
 dùng" rồi Enter để đổi user.
 
 Đánh giá mới ghi vào `data/serve/danh_gia_moi.jsonl`, mỗi dòng một đánh giá. Tắt server rồi chạy
-lại: dữ liệu đổi nên sản phẩm huấn luyện lại, và user 611 thành user đã huấn luyện. User tạo mà
-chưa chấm phim nào không được ghi, nên sẽ mất sau khi khởi động lại.
+lại: dữ liệu đổi nên sản phẩm huấn luyện lại, và user 611 thành user đã huấn luyện. Lúc tạo user,
+file này cũng nhận một dòng chỉ có mã user. Nhờ vậy user chưa chấm phim nào vẫn giữ mã sau khi
+khởi động lại, và mã đó không bị cấp cho người khác. Dòng này không làm sản phẩm huấn luyện lại.
 
 ## 6. API JSON
 

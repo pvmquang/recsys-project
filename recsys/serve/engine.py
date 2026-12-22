@@ -84,6 +84,23 @@ def read_log(path: Path | None) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=_COT)
 
 
+def read_logged_users(path: Path | None) -> set[int]:
+    """Moi user_id xuat hien trong log, ke ca dong tao user chua cham phim nao.
+
+    new_user() ghi mot dong chi co user_id. read_log bo qua dong nay vi thieu item_id,
+    nen phai doc rieng: neu khong, sau khi khoi dong lai, ma cua user chua cham phim
+    nao se bi cap cho nguoi khac trong khi trinh duyet van nho ma cu.
+    """
+    users: set[int] = set()
+    if path is not None and Path(path).exists():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            try:
+                users.add(int(json.loads(line)["user_id"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+    return users
+
+
 def merge_ratings(base: pd.DataFrame, extra: pd.DataFrame) -> pd.DataFrame:
     """Gop hai bang danh gia. Mot cap (user, phim) cham nhieu lan thi giu lan SAU CUNG.
 
@@ -113,6 +130,9 @@ class Engine:
     movies: bang phim (item_id, title, genres, poster_path tuy chon), thuong la
         tmdb.load_metadata(). Chi phim trong bang nay moi cham diem va goi y duoc.
     log_path: file JSONL ghi danh gia moi. None = chi giu trong bo nho.
+    known_users: user da tao o lan chay truoc (doc tu log). User nao chua co trong
+        `data` (chua cham phim nao) van duoc coi la da biet, va ma moi cap sau ma lon
+        nhat trong so nay.
     """
 
     def __init__(
@@ -123,6 +143,7 @@ class Engine:
         data: pd.DataFrame,
         log_path: Path | None = None,
         info: Mapping | None = None,
+        known_users: Iterable[int] = (),
     ):
         self.policy = policy
         self.knn = knn
@@ -142,7 +163,10 @@ class Engine:
         self.extra_: dict[int, pd.DataFrame] = {}
         self._lock = threading.Lock()
         self._views: OrderedDict[int, Policy] = OrderedDict()
-        self._next_id = max(self.trained_users, default=0) + 1
+        known = set(int(u) for u in known_users)
+        for u in known - self.trained_users:
+            self.extra_[u] = pd.DataFrame(columns=_COT).astype(float)
+        self._next_id = max(self.trained_users | known, default=0) + 1
 
     # ------------------------------------------------------------- dung --
 
@@ -160,6 +184,7 @@ class Engine:
         logged = read_log(log_path)
         logged = logged[logged["item_id"].isin(set(movies["item_id"].astype(int)))]
         data = merge_ratings(ratings, logged)
+        known = read_logged_users(log_path)
         fp = fingerprint(data)
         if cache_path is not None and Path(cache_path).exists() and not rebuild:
             try:
@@ -168,7 +193,7 @@ class Engine:
                 if saved.get("fp") == fp:
                     log(f"Nạp mô hình từ {cache_path}")
                     return cls(saved["policy"], saved["knn"], movies, data, log_path,
-                               saved["info"])
+                               saved["info"], known)
                 log("Dữ liệu hoặc mã nguồn đã đổi, huấn luyện lại")
             except Exception as exc:  # file hong, pickle tu phien ban thu vien khac
                 log(f"Không đọc được cache ({exc}), huấn luyện lại")
@@ -196,7 +221,7 @@ class Engine:
                 pickle.dump({"fp": fp, "policy": policy, "knn": knn, "info": info}, fh,
                             protocol=pickle.HIGHEST_PROTOCOL)
             tmp.replace(cache_path)
-        return cls(policy, knn, movies, data, log_path, info)
+        return cls(policy, knn, movies, data, log_path, info, known)
 
     # ------------------------------------------------------------- phim --
 
@@ -285,10 +310,19 @@ class Engine:
         return merge_ratings(parts[0], parts[1]) if len(parts) == 2 else parts[0]
 
     def new_user(self, ratings: Iterable[tuple[int, float]] = ()) -> int:
-        """Tao user moi, tuy chon kem vai danh gia ban dau. Tra ma user."""
+        """Tao user moi, tuy chon kem vai danh gia ban dau. Tra ma user.
+
+        Ghi mot dong chi co user_id vao log ngay luc tao (read_logged_users doc lai),
+        de ma nay khong bi cap lai sau khi khoi dong lai, ke ca khi user chua cham gi.
+        Dong nay khong doi du lieu huan luyen nen khong lam cache mat hieu luc.
+        """
         with self._lock:
             u = self._next_id
             self._next_id += 1
+            if self.log_path is not None:
+                self.log_path.parent.mkdir(parents=True, exist_ok=True)
+                with self.log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"user_id": u, "tao": int(time.time())}) + "\n")
             self.extra_[u] = pd.DataFrame(columns=_COT).astype(float)
         if ratings:
             self.add_ratings(u, ratings)
