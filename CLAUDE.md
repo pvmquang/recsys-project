@@ -116,3 +116,8 @@ dòng "Kết quả:" ghi hàm hoặc script đã thêm và con số chính.
 README, `docs/` và câu trả lời cho người dùng theo skill `quy-tac-viet-tieng-viet`: câu
 đầu nêu ý chính, câu tối đa 25 từ, không gạch ngang dài, không emoji, không tính từ đánh
 giá thiếu số liệu.
+
+Riêng báo cáo trong `docs/bao-cao/` không áp giới hạn 25 từ và quy tắc câu đầu nêu ý chính. Viết
+câu dài ngắn tự nhiên, có từ nối, "Kết chương" chỉ 1-2 câu. Tránh từ nội bộ như "hợp đồng",
+"làn", "đối thủ", "nhiễu", "sát ngưỡng"; dùng "giao diện lập trình", "nhóm người dùng", "mô hình
+được so sánh", "chưa có ý nghĩa thống kê", "cận dưới của khoảng tin cậy gần 0".
